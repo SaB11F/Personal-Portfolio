@@ -3,6 +3,7 @@ export function buildLoopItems(items, copies) {
     items.map((item) => ({
       ...item,
       loopKey: `${item.id}-${copyIndex}`,
+      copyIndex,
     }))
   ).flat();
 }

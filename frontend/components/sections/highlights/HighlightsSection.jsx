@@ -15,7 +15,9 @@ function HighlightsSection({ education }) {
   return (
     <View style={styles.section}>
       <View style={styles.header}>
-        <Text style={styles.heading}>Education</Text>
+        <Text accessibilityRole="header" aria-level={2} style={styles.heading}>
+          Education
+        </Text>
         <View style={styles.headingAccent} />
       </View>
 
@@ -45,6 +47,9 @@ function HighlightsSection({ education }) {
 
             return (
               <Pressable
+                // Hover-lift only — no action, so keep it out of the tab order.
+                // Must be tabIndex: Pressable ignores `focusable`.
+                tabIndex={-1}
                 key={item.school}
                 onHoverIn={() => {
                   if (Platform.OS === "web") {

@@ -12,7 +12,9 @@ function ExperienceSection({ experience }) {
     <View style={styles.section}>
       <View style={styles.headingRow}>
         <View style={styles.headingLine} />
-        <Text style={styles.heading}>Professional Journey</Text>
+        <Text accessibilityRole="header" aria-level={2} style={styles.heading}>
+          Professional Journey
+        </Text>
       </View>
 
       <View style={styles.timeline}>

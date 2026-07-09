@@ -7,6 +7,7 @@ function OrbitControlButton({ isCompact, label, onPress }) {
   return (
     <Pressable
       accessibilityLabel={label}
+      accessibilityRole="button"
       onPress={onPress}
       style={[
         styles.orbitControlDock,

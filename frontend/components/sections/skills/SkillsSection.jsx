@@ -39,8 +39,19 @@ function SkillsSection({ isWide, skills }) {
   const [hoveredNode, setHoveredNode] = useState(null);
   const isPhone = width < 640;
   const shouldStackCompactCards = width < 760;
-  const featureCards = buildFeatureCards(skills);
-  const nodesByLabel = buildNodesByLabel(SKILL_NODES);
+  const featureCards = useMemo(() => buildFeatureCards(skills), [skills]);
+  const nodesByLabel = useMemo(() => buildNodesByLabel(SKILL_NODES), []);
+  const connectionStyles = useMemo(
+    () =>
+      NODE_CONNECTIONS.map((connection, index) =>
+        getConnectionStyle({
+          from: nodesByLabel[connection[0]],
+          index,
+          to: nodesByLabel[connection[1]],
+        })
+      ),
+    [nodesByLabel]
+  );
   // Pre-compute per-card static styles (background, border, backgroundImage).
   // These depend only on FEATURE_CARD_THEMES which never changes at runtime.
   const cardStaticStyles = useMemo(
@@ -93,6 +104,8 @@ function SkillsSection({ isWide, skills }) {
             <View style={styles.headingAccent} />
           </View>
           <Text
+            accessibilityRole="header"
+            aria-level={2}
             style={[
               styles.heading,
               !isWide && styles.headingCompact,
@@ -124,14 +137,7 @@ function SkillsSection({ isWide, skills }) {
                   <View
                     key={`${connection[0]}-${connection[1]}`}
                     pointerEvents="none"
-                    style={[
-                      styles.connectionLine,
-                      getConnectionStyle({
-                        from: nodesByLabel[connection[0]],
-                        index,
-                        to: nodesByLabel[connection[1]],
-                      }),
-                    ]}
+                    style={[styles.connectionLine, connectionStyles[index]]}
                   />
                 ))}
 
@@ -149,6 +155,10 @@ function SkillsSection({ isWide, skills }) {
                       ]}
                     >
                       <Pressable
+                        // Decorative hover target only — keep it out of the
+                        // keyboard tab order since it triggers no action.
+                        // Must be tabIndex: Pressable ignores `focusable`.
+                        tabIndex={-1}
                         onHoverIn={() => setHoveredNode(node.label)}
                         onHoverOut={() => setHoveredNode(null)}
                         onPressIn={() => setHoveredNode(node.label)}
@@ -182,6 +192,7 @@ function SkillsSection({ isWide, skills }) {
               >
                 {SKILL_NODES.map((node) => (
                   <Pressable
+                    tabIndex={-1}
                     key={node.label}
                     onPressIn={() => setHoveredNode(node.label)}
                     onPressOut={() => setHoveredNode(null)}
@@ -222,6 +233,7 @@ function SkillsSection({ isWide, skills }) {
 
             return (
               <Pressable
+                tabIndex={-1}
                 key={card.title}
                 onHoverIn={() => setHoveredCard(index)}
                 onHoverOut={() => setHoveredCard(null)}

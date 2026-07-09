@@ -1,5 +1,4 @@
-import * as Linking from "expo-linking";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Image,
   PanResponder,
@@ -12,6 +11,7 @@ import {
 } from "react-native";
 
 import { AppIcon } from "../../common";
+import { externalLinkProps } from "../../../lib/linking";
 import { palette, surface } from "../../../lib/theme";
 import {
   HERO_CHIPS,
@@ -33,13 +33,14 @@ const PROJECT_IMAGE_SOURCES = {
 
 const SWIPE_CAPTURE_DISTANCE = 12;
 const SWIPE_TRIGGER_DISTANCE = 42;
+// Below this opacity an orbit card has rotated to the back of the ring and is
+// effectively invisible: it must not take the pointer or the keyboard focus.
+const ORBIT_CARD_INTERACTIVE_OPACITY = 0.5;
 
 function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, projects }) {
   const { width: screenWidth } = useWindowDimensions();
   const [orbitStep, setOrbitStep] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [activeCarouselIndex, setActiveCarouselIndex] = useState(0);
-  const carouselRef = useRef(null);
   const carouselCardWidth = screenWidth - 64;
   const carouselCardGap = 12;
   const cardWidth = isWide ? 548 : 288;
@@ -121,7 +122,11 @@ function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, proje
                 </Text>
               </View>
 
-              <Text style={[styles.name, styles.nameCompact]}>
+              <Text
+                accessibilityRole="header"
+                aria-level={1}
+                style={[styles.name, styles.nameCompact]}
+              >
                 {hero.name}
               </Text>
               <Text style={[styles.subtitle, styles.subtitleCompact]}>
@@ -158,11 +163,16 @@ function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, proje
               </View>
 
               <View style={styles.ctaRow}>
-                <Pressable onPress={onTalkPress} style={[styles.primaryCta, styles.phoneCtaFull]}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={onTalkPress}
+                  style={[styles.primaryCta, styles.phoneCtaFull]}
+                >
                   <Text style={styles.primaryCtaText}>Work Together</Text>
                   <Text style={styles.primaryCtaArrow}>-&gt;</Text>
                 </Pressable>
                 <Pressable
+                  accessibilityRole="button"
                   onPress={onJourneyPress}
                   style={[styles.secondaryCta, surface, styles.phoneCtaFull]}
                 >
@@ -173,18 +183,14 @@ function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, proje
 
             <View style={styles.phoneCarouselWrap}>
               <ScrollView
-                ref={carouselRef}
                 decelerationRate="fast"
                 horizontal
-                style={styles.phoneCarouselScrollView}
-                onMomentumScrollEnd={(e) => {
-                  const index = Math.round(
-                    e.nativeEvent.contentOffset.x / (carouselCardWidth + carouselCardGap)
-                  );
-                  setActiveCarouselIndex(
-                    Math.max(0, Math.min(index, projects.length - 1))
-                  );
-                }}
+                style={[
+                  styles.phoneCarouselScrollView,
+                  // snapToInterval is a native-only prop; the web build snaps
+                  // via CSS scroll-snap instead.
+                  Platform.OS === "web" && { scrollSnapType: "x mandatory" },
+                ]}
                 showsHorizontalScrollIndicator={false}
                 snapToInterval={carouselCardWidth + carouselCardGap}
                 snapToAlignment="start"
@@ -200,10 +206,14 @@ function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, proje
                       style={[
                         styles.phoneCarouselCard,
                         { width: carouselCardWidth, marginRight: carouselCardGap },
+                        Platform.OS === "web" && { scrollSnapAlign: "start" },
                       ]}
                     >
                       {projectImageSource ? (
                         <Image
+                          // react-native-web maps accessibilityLabel to the
+                          // <img alt>; a bare `alt` prop is dropped.
+                          accessibilityLabel={`${project.title} project preview`}
                           resizeMode="cover"
                           source={projectImageSource}
                           style={styles.phoneCarouselImage}
@@ -220,11 +230,18 @@ function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, proje
                         <Text style={styles.phoneCarouselTitle}>{project.title}</Text>
                         {projectGithubUrl ? (
                           <Pressable
-                            onPress={() => Linking.openURL(projectGithubUrl)}
+                            accessibilityLabel={
+                              project.githubUrl
+                                ? `Open code repository for ${project.title}`
+                                : `Open Rene Kolednik GitHub profile`
+                            }
+                            {...externalLinkProps(projectGithubUrl)}
                             style={styles.phoneCarouselLink}
                           >
                             <AppIcon color="#FFFFFF" name="github" size={14} />
-                            <Text style={styles.phoneCarouselLinkText}>Code</Text>
+                            <Text style={styles.phoneCarouselLinkText}>
+                              {project.githubUrl ? "Code" : "GitHub"}
+                            </Text>
                           </Pressable>
                         ) : null}
                       </View>
@@ -285,10 +302,16 @@ function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, proje
                 const projectLinkA11yLabel = project.githubUrl
                   ? `Open code repository for ${project.title}`
                   : `Open Rene Kolednik GitHub profile for ${project.title}`;
+                const isBackgroundCard =
+                  orbitCard.opacity < ORBIT_CARD_INTERACTIVE_OPACITY;
 
                 return (
                   <View
                     key={project.slug}
+                    // Faded background cards should not swallow clicks meant for
+                    // the card in front. pointerEvents only stops the mouse, so
+                    // the link below also drops out of the tab order.
+                    pointerEvents={isBackgroundCard ? "none" : "auto"}
                     style={[
                       styles.orbitCardFrame,
                       {
@@ -333,6 +356,7 @@ function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, proje
                           {projectImageSource ? (
                             <View style={styles.orbitCardMediaWrap}>
                               <Image
+                                accessibilityLabel={`${project.title} project preview`}
                                 source={projectImageSource}
                                 style={[
                                   styles.orbitCardMediaImage,
@@ -435,11 +459,14 @@ function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, proje
                           <Pressable
                             accessibilityLabel={projectLinkA11yLabel}
                             disabled={!projectGithubUrl}
-                            onPress={() => {
-                              if (projectGithubUrl) {
-                                Linking.openURL(projectGithubUrl);
-                              }
-                            }}
+                            // Keeps focus off a card the user cannot see
+                            // (WCAG 2.4.7): rotate it to the front first.
+                            // Explicit tabIndex also overrides the -1 that
+                            // Pressable would derive from `disabled`.
+                            tabIndex={isBackgroundCard || !projectGithubUrl ? -1 : 0}
+                            {...(projectGithubUrl
+                              ? externalLinkProps(projectGithubUrl)
+                              : { accessibilityRole: "button" })}
                             style={[
                               styles.projectLinkButton,
                               isLightTheme
@@ -490,7 +517,11 @@ function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, proje
                 </Text>
               </View>
 
-              <Text style={[styles.name, !isWide && styles.nameCompact]}>
+              <Text
+                accessibilityRole="header"
+                aria-level={1}
+                style={[styles.name, !isWide && styles.nameCompact]}
+              >
                 {hero.name}
               </Text>
               <Text style={[styles.subtitle, !isWide && styles.subtitleCompact]}>
@@ -527,12 +558,17 @@ function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, proje
               </View>
 
               <View style={styles.ctaRow}>
-                <Pressable onPress={onTalkPress} style={styles.primaryCta}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={onTalkPress}
+                  style={styles.primaryCta}
+                >
                   <Text style={styles.primaryCtaText}>Work Together</Text>
                   <Text style={styles.primaryCtaArrow}>-&gt;</Text>
                 </Pressable>
 
                 <Pressable
+                  accessibilityRole="button"
                   onPress={onJourneyPress}
                   style={[styles.secondaryCta, surface]}
                 >

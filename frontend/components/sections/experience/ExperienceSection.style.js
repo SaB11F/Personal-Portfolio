@@ -193,7 +193,8 @@ export const styles = StyleSheet.create({
     fontFamily: fonts.display,
   },
   meta: {
-    color: "rgba(21, 23, 61, 0.46)",
+    // >= 4.5:1 on the card background for WCAG AA small text
+    color: "rgba(21, 23, 61, 0.68)",
     fontSize: 12,
     lineHeight: 18,
     fontWeight: "700",

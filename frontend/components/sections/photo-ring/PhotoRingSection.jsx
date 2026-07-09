@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   Image,
@@ -51,9 +51,10 @@ function PhotoRingSection() {
     moved: false,
     hasMomentum: false,
   });
-  const [hoveredCard, setHoveredCard] = useState(null);
+  const lastIntersectingRef = useRef(Platform.OS !== "web");
   const [closeHovered, setCloseHovered] = useState(false);
   const [activeItem, setActiveItem] = useState(null);
+  const [isCardFocused, setIsCardFocused] = useState(false);
   const loopItems = useMemo(
     () => buildLoopItems(PHOTO_RING_ITEMS, PHOTO_RING_LOOP_COPIES),
     []
@@ -61,7 +62,10 @@ function PhotoRingSection() {
   const loopSpan = PHOTO_RING_ITEMS.length * (cardWidth + gap);
   const anchor = -loopSpan * 2 - cardWidth * 0.38;
   const sectionWidth = width;
-  const shouldAnimateAmbient = !prefersReducedMotion && isVisible && !activeItem;
+  // Freeze the drift while a card holds keyboard focus, otherwise the focused
+  // card slides out from under the focus ring.
+  const shouldAnimateAmbient =
+    !prefersReducedMotion && isVisible && !activeItem && !isCardFocused;
 
   useEffect(() => {
     if (Platform.OS !== "web") {
@@ -87,7 +91,9 @@ function PhotoRingSection() {
       if (sectionRef.current) {
         observer = new IntersectionObserver(
           ([entry]) => {
-            setIsVisible(Boolean(entry?.isIntersecting));
+            const next = Boolean(entry?.isIntersecting);
+            lastIntersectingRef.current = next;
+            setIsVisible(next);
           },
           {
             threshold: 0.14,
@@ -106,9 +112,9 @@ function PhotoRingSection() {
         return;
       }
 
-      if (!observer) {
-        setIsVisible(true);
-      }
+      // The observer won't re-fire on tab return (intersection never changed),
+      // so restore its last known state instead of staying paused forever.
+      setIsVisible(observer ? lastIntersectingRef.current : true);
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -255,21 +261,52 @@ function PhotoRingSection() {
     momentumFrame.current = requestAnimationFrame(step);
   };
 
-  const showLightbox = (item) => {
-    if (interactionRef.current.moved || interactionRef.current.hasMomentum) {
-      return;
-    }
+  // Only 7 of the 28 looped cards are tab stops, but the track drifts, so a
+  // focused card can sit outside the viewport. Pull it into view on focus —
+  // WCAG 2.4.7 requires the focused control to be visible.
+  const handleCardFocus = useCallback(
+    (loopIndex) => {
+      setIsCardFocused(true);
+      stopMomentum();
 
-    activeItemRef.current = item;
-    setActiveItem(item);
-    lightboxAnimation.setValue(0);
+      const step = cardWidth + gap;
+      const currentX = spill + loopIndex * step + positionRef.current;
+      const isFullyVisible = currentX >= 0 && currentX + cardWidth <= width;
 
-    Animated.timing(lightboxAnimation, {
-      toValue: 1,
-      duration: 240,
-      useNativeDriver: true,
-    }).start();
-  };
+      if (isFullyVisible) {
+        return;
+      }
+
+      const centeredX = (width - cardWidth) / 2 - spill - loopIndex * step;
+      const target = wrapTrackPosition(centeredX, anchor, loopSpan);
+      positionRef.current = target;
+      translateX.setValue(target);
+    },
+    [anchor, cardWidth, gap, loopSpan, spill, translateX, width]
+  );
+
+  const handleCardBlur = useCallback(() => {
+    setIsCardFocused(false);
+  }, []);
+
+  const showLightbox = useCallback(
+    (item) => {
+      if (interactionRef.current.moved || interactionRef.current.hasMomentum) {
+        return;
+      }
+
+      activeItemRef.current = item;
+      setActiveItem(item);
+      lightboxAnimation.setValue(0);
+
+      Animated.timing(lightboxAnimation, {
+        toValue: 1,
+        duration: 240,
+        useNativeDriver: true,
+      }).start();
+    },
+    [lightboxAnimation]
+  );
 
   const hideLightbox = () => {
     Animated.timing(lightboxAnimation, {
@@ -319,6 +356,9 @@ function PhotoRingSection() {
             interactionRef.current.hasMomentum = false;
           }
 
+          if (movedResetTimeout.current) {
+            clearTimeout(movedResetTimeout.current);
+          }
           movedResetTimeout.current = setTimeout(() => {
             interactionRef.current.moved = false;
           }, 120);
@@ -364,55 +404,20 @@ function PhotoRingSection() {
               },
             ]}
           >
-            {loopItems.map((item) => {
-              const isHovered = hoveredCard === item.loopKey && !isDragging;
-
-              return (
-                <View
-                  key={item.loopKey}
-                  style={[
-                    styles.cardShell,
-                    {
-                      width: cardWidth,
-                      height: cardHeight,
-                      marginRight: gap,
-                      marginTop: item.offsetY,
-                    },
-                    isHovered && styles.cardShellLifted,
-                  ]}
-                >
-                  <Pressable
-                    accessibilityRole="button"
-                    onHoverIn={() => setHoveredCard(item.loopKey)}
-                    onHoverOut={() => setHoveredCard(null)}
-                    onPress={() => showLightbox(item)}
-                    style={[
-                      styles.cardFrame,
-                      isHovered && styles.cardFrameHovered,
-                    ]}
-                  >
-                    <Image
-                      accessibilityLabel={item.title}
-                      resizeMode="cover"
-                      source={item.image}
-                      style={[
-                        styles.cardImage,
-                        item.imageRotate
-                          ? { transform: [{ rotate: item.imageRotate }] }
-                          : null,
-                      ]}
-                    />
-
-                    <View style={styles.cardShade} />
-
-                    <View style={styles.cardInfo}>
-                      <Text style={styles.cardCategory}>{item.category}</Text>
-                      <Text style={styles.cardTitle}>{item.title}</Text>
-                    </View>
-                  </Pressable>
-                </View>
-              );
-            })}
+            {loopItems.map((item, loopIndex) => (
+              <RingCard
+                cardHeight={cardHeight}
+                cardWidth={cardWidth}
+                gap={gap}
+                isDragging={isDragging}
+                item={item}
+                key={item.loopKey}
+                loopIndex={loopIndex}
+                onBlur={handleCardBlur}
+                onFocus={handleCardFocus}
+                onPress={showLightbox}
+              />
+            ))}
           </Animated.View>
         </Animated.View>
       </View>
@@ -452,6 +457,8 @@ function PhotoRingSection() {
               ]}
             >
               <Pressable
+                accessibilityLabel="Close photo"
+                accessibilityRole="button"
                 onHoverIn={() => setCloseHovered(true)}
                 onHoverOut={() => setCloseHovered(false)}
                 onPress={hideLightbox}
@@ -520,5 +527,76 @@ function PhotoRingSection() {
     </View>
   );
 }
+
+// Hover state lives inside each card so a hover only re-renders that card,
+// not the whole looped track while the ambient rAF animation is running.
+const RingCard = memo(function RingCard({
+  cardHeight,
+  cardWidth,
+  gap,
+  isDragging,
+  item,
+  loopIndex,
+  onBlur,
+  onFocus,
+  onPress,
+}) {
+  const [hovered, setHovered] = useState(false);
+  const isHovered = hovered && !isDragging;
+  // The track holds several copies of every photo for the infinite loop; only
+  // the anchored copy (index 2, see `anchor`) belongs in the a11y tree so
+  // keyboard and screen-reader users see each photo once.
+  const isPrimaryCopy = item.copyIndex === 2;
+
+  return (
+    <View
+      aria-hidden={!isPrimaryCopy}
+      style={[
+        styles.cardShell,
+        {
+          width: cardWidth,
+          height: cardHeight,
+          marginRight: gap,
+          marginTop: item.offsetY,
+        },
+        isHovered && styles.cardShellLifted,
+      ]}
+    >
+      <Pressable
+        accessibilityLabel={`Open photo: ${item.title}`}
+        accessibilityRole="button"
+        // tabIndex, not focusable: react-native-web's Pressable always passes
+        // an explicit tabIndex, which overrides the focusable prop. The
+        // duplicate copies are aria-hidden, so they must not be tab stops.
+        tabIndex={isPrimaryCopy ? 0 : -1}
+        onBlur={isPrimaryCopy ? onBlur : undefined}
+        onFocus={isPrimaryCopy ? () => onFocus(loopIndex) : undefined}
+        onHoverIn={() => setHovered(true)}
+        onHoverOut={() => setHovered(false)}
+        onPress={() => onPress(item)}
+        style={[styles.cardFrame, isHovered && styles.cardFrameHovered]}
+      >
+        <Image
+          accessibilityLabel={item.title}
+          resizeMode="cover"
+          source={item.image}
+          style={[
+            styles.cardImage,
+            item.imageRotate
+              ? { transform: [{ rotate: item.imageRotate }] }
+              : null,
+          ]}
+        />
+
+        <View style={styles.cardShade} />
+
+        <View style={styles.cardInfo}>
+          <Text style={styles.cardCategory}>{item.category}</Text>
+          <Text style={styles.cardTitle}>{item.title}</Text>
+        </View>
+      </Pressable>
+    </View>
+  );
+});
 
 export default memo(PhotoRingSection);
