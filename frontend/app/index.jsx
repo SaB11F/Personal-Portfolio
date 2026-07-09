@@ -1,7 +1,7 @@
-import { Stack } from "expo-router";
-import { Helmet } from "expo-router/vendor/react-helmet-async/lib";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import Head from "expo-router/head";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import {
   Platform,
   ScrollView,
@@ -24,6 +24,10 @@ import {
 import portfolioContent from "../data/portfolioContent";
 import { palette, webEffects } from "../lib/theme";
 
+// Poll for the target section's layout offset instead of guessing a delay.
+const SCROLL_RETRY_MS = 50;
+const MAX_SCROLL_ATTEMPTS = 40; // ~2s before giving up
+
 const SEO = {
   url: "https://kolednik.com/",
   title: "Rene Kolednik | Full-Stack Software Engineer",
@@ -36,6 +40,8 @@ const SEO = {
 function HomeScreen() {
   const scrollViewRef = useRef(null);
   const sectionOffsets = useRef({});
+  const router = useRouter();
+  const { section } = useLocalSearchParams();
   const { width } = useWindowDimensions();
   const isWide = width >= 1024;
   const isPhone = width < 640;
@@ -44,17 +50,81 @@ function HomeScreen() {
     sectionOffsets.current[key] = Math.max(0, y - 12);
   }, []);
 
-  const handleNavigate = useCallback((key) => {
-    scrollViewRef.current?.scrollTo({
-      y: sectionOffsets.current[key] ?? sectionOffsets.current.top ?? 0,
-      animated: true
-    });
-  }, []);
+  const handleNavigate = useCallback(
+    (key) => {
+      if (key === "blog") {
+        router.push("/blog");
+        return;
+      }
+
+      scrollViewRef.current?.scrollTo({
+        y: sectionOffsets.current[key] ?? sectionOffsets.current.top ?? 0,
+        animated: true
+      });
+    },
+    [router]
+  );
+
+  // Arriving from the blog with /?section=<key>: wait for onLayout to register
+  // the target offset rather than guessing a delay, then drop the param so a
+  // reload doesn't yank the user back down the page.
+  //
+  // The param is cleared with history.replaceState rather than router.replace:
+  // a router navigation re-renders the screen and resets the ScrollView back to
+  // the top, which cancels the scroll we just started.
+  useEffect(() => {
+    if (typeof section !== "string" || !section) {
+      return undefined;
+    }
+
+    let timer;
+    let attempts = 0;
+    let cancelled = false;
+
+    const clearSectionParam = () => {
+      if (Platform.OS === "web" && typeof window !== "undefined") {
+        window.history.replaceState(
+          window.history.state,
+          "",
+          window.location.pathname
+        );
+      }
+    };
+
+    const attemptScroll = () => {
+      if (cancelled) {
+        return;
+      }
+
+      const isRegistered = sectionOffsets.current[section] != null;
+
+      if (isRegistered) {
+        handleNavigate(section);
+        clearSectionParam();
+        return;
+      }
+
+      if (attempts >= MAX_SCROLL_ATTEMPTS) {
+        clearSectionParam();
+        return;
+      }
+
+      attempts += 1;
+      timer = setTimeout(attemptScroll, SCROLL_RETRY_MS);
+    };
+
+    timer = setTimeout(attemptScroll, SCROLL_RETRY_MS);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [section, handleNavigate]);
 
   return (
     <>
       <Stack.Screen options={{ title: SEO.title }} />
-      <Helmet>
+      <Head>
         <title>{SEO.title}</title>
         <meta content={SEO.description} name="description" />
         <meta content="Rene Kolednik" name="author" />
@@ -69,7 +139,7 @@ function HomeScreen() {
         <meta content="summary" name="twitter:card" />
         <meta content={SEO.title} name="twitter:title" />
         <meta content={SEO.description} name="twitter:description" />
-      </Helmet>
+      </Head>
 
       <SafeAreaView style={[styles.safeArea, webEffects.meshBackground]}>
         <StatusBar style="dark" />
@@ -129,10 +199,7 @@ function HomeScreen() {
               }
               style={[styles.sectionGap, isPhone && styles.sectionGapPhone]}
             >
-              <HighlightsSection
-                achievements={portfolioContent.achievements}
-                education={portfolioContent.education}
-              />
+              <HighlightsSection education={portfolioContent.education} />
             </View>
 
             <View
@@ -207,7 +274,8 @@ const styles = StyleSheet.create({
     alignItems: "center"
   },
   footerText: {
-    color: "rgba(21, 23, 61, 0.34)",
+    // >= 4.5:1 on the canvas background for WCAG AA small text
+    color: "rgba(21, 23, 61, 0.64)",
     fontSize: 12
   }
 });

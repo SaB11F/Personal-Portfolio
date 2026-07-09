@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "plugins": [
-      "expo-router"
+      ["expo-router", { "sitemap": false }]
     ],
     "experiments": {
       "typedRoutes": false

@@ -1,9 +1,9 @@
-import * as Linking from "expo-linking";
-import { memo, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Platform, Pressable, Text, TextInput, useWindowDimensions, View } from "react-native";
 
 import { AppIcon } from "../../common";
-import { submitContact } from "../../../lib/api";
+import { submitContact, warmUpApi } from "../../../lib/api";
+import { externalLinkProps } from "../../../lib/linking";
 import { webEffects } from "../../../lib/theme";
 import { styles } from "./ContactSection.style";
 
@@ -13,6 +13,18 @@ const initialForm = {
   subject: "",
   message: "",
 };
+
+// Kept in sync with the backend route and ContactMessage schema limits.
+const FIELD_LIMITS = {
+  name: 100,
+  email: 254,
+  subject: 200,
+  message: 5000,
+};
+
+// A cold Render instance can take ~30-50s to answer. Explain the wait rather
+// than leaving the visitor staring at an unchanging "Sending message...".
+const WAKE_HINT_DELAY_MS = 8000;
 
 function ContactSection({ contact, isPhone: isPhoneProp, isWide }) {
   const { width } = useWindowDimensions();
@@ -25,6 +37,14 @@ function ContactSection({ contact, isPhone: isPhoneProp, isWide }) {
     state: "idle",
     message: "Tell me about your vision.",
   });
+  const wakeHintTimer = useRef(null);
+
+  useEffect(
+    () => () => {
+      clearTimeout(wakeHintTimer.current);
+    },
+    []
+  );
 
   const setField = (key, value) => {
     setForm((current) => ({
@@ -55,6 +75,13 @@ function ContactSection({ contact, isPhone: isPhoneProp, isWide }) {
       message: "Sending message...",
     });
 
+    wakeHintTimer.current = setTimeout(() => {
+      setStatus({
+        state: "loading",
+        message: "Still sending — the server is waking up. This can take a minute.",
+      });
+    }, WAKE_HINT_DELAY_MS);
+
     try {
       const response = await submitContact(payload);
 
@@ -70,6 +97,7 @@ function ContactSection({ contact, isPhone: isPhoneProp, isWide }) {
         message: error.message,
       });
     } finally {
+      clearTimeout(wakeHintTimer.current);
       setIsSubmitting(false);
     }
   };
@@ -80,7 +108,13 @@ function ContactSection({ contact, isPhone: isPhoneProp, isWide }) {
 
       <View style={[styles.layout, isTablet && styles.layoutTablet, !isWide && !isTablet && styles.layoutCompact]}>
         <View style={styles.infoColumn}>
-          <Text style={[styles.heading, isTablet && styles.headingTablet, isPhone && styles.headingPhone]}>Ready to build the future?</Text>
+          <Text
+            accessibilityRole="header"
+            aria-level={2}
+            style={[styles.heading, isTablet && styles.headingTablet, isPhone && styles.headingPhone]}
+          >
+            Ready to build the future?
+          </Text>
           <Text style={styles.copy}>
             Whether it&apos;s a complex AI pipeline or a high-performance MERN
             app, let&apos;s turn your vision into production-ready reality.
@@ -88,15 +122,15 @@ function ContactSection({ contact, isPhone: isPhoneProp, isWide }) {
 
           <View style={styles.contactList}>
             <ContactLink
+              href={`mailto:${contact.email}`}
               icon="email-outline"
               label="Email"
-              onPress={() => Linking.openURL(`mailto:${contact.email}`)}
               value={contact.email}
             />
             <ContactLink
+              href={contact.phoneHref || `tel:${contact.phone}`}
               icon="phone-outline"
               label="Phone"
-              onPress={() => Linking.openURL(`tel:${contact.phone}`)}
               value={contact.phone}
             />
             <ContactLink icon="map-marker-outline" label="Base" value={contact.location} />
@@ -108,6 +142,7 @@ function ContactSection({ contact, isPhone: isPhoneProp, isWide }) {
             <Field
               id="contact-name"
               label="Name"
+              maxLength={FIELD_LIMITS.name}
               name="name"
               onChangeText={(value) => setField("name", value)}
               placeholder="John Doe"
@@ -118,6 +153,7 @@ function ContactSection({ contact, isPhone: isPhoneProp, isWide }) {
             <Field
               id="contact-subject"
               label="Subject"
+              maxLength={FIELD_LIMITS.subject}
               name="subject"
               onChangeText={(value) => setField("subject", value)}
               placeholder="New Project"
@@ -131,6 +167,7 @@ function ContactSection({ contact, isPhone: isPhoneProp, isWide }) {
             id="contact-email"
             keyboardType="email-address"
             label="Email"
+            maxLength={FIELD_LIMITS.email}
             name="email"
             onChangeText={(value) => setField("email", value)}
             placeholder="rene@company.com"
@@ -141,6 +178,7 @@ function ContactSection({ contact, isPhone: isPhoneProp, isWide }) {
           <Field
             id="contact-message"
             label="Message"
+            maxLength={FIELD_LIMITS.message}
             multiline
             name="message"
             numberOfLines={4}
@@ -163,6 +201,8 @@ function ContactSection({ contact, isPhone: isPhoneProp, isWide }) {
           />
 
           <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ busy: isSubmitting, disabled: isSubmitting }}
             disabled={isSubmitting}
             onPress={handleSubmit}
             style={[styles.submitButton, isSubmitting && styles.submitButtonDisabled]}
@@ -179,6 +219,7 @@ function ContactSection({ contact, isPhone: isPhoneProp, isWide }) {
           </Pressable>
 
           <Text
+            accessibilityLiveRegion="polite"
             style={[
               styles.statusText,
               status.state === "warning" && styles.statusTextWarning,
@@ -193,7 +234,7 @@ function ContactSection({ contact, isPhone: isPhoneProp, isWide }) {
   );
 }
 
-function ContactLink({ icon, label, onPress, value }) {
+function ContactLink({ href, icon, label, value }) {
   const content = (
     <View style={styles.contactRow}>
       <View style={styles.contactIcon}>
@@ -206,8 +247,15 @@ function ContactLink({ icon, label, onPress, value }) {
     </View>
   );
 
-  if (onPress) {
-    return <Pressable onPress={onPress}>{content}</Pressable>;
+  if (href) {
+    return (
+      <Pressable
+        accessibilityLabel={`${label}: ${value}`}
+        {...externalLinkProps(href, { newTab: false })}
+      >
+        {content}
+      </Pressable>
+    );
   }
 
   return content;
@@ -217,6 +265,7 @@ function Field({
   id,
   keyboardType,
   label,
+  maxLength,
   multiline,
   name,
   numberOfLines,
@@ -236,14 +285,17 @@ function Field({
         accessibilityLabel={label}
         editable={!readOnly}
         keyboardType={keyboardType}
+        maxLength={maxLength}
         multiline={multiline}
         nativeID={id}
         name={name}
         numberOfLines={numberOfLines}
         onContentSizeChange={onContentSizeChange}
         onChangeText={onChangeText}
+        // Wake the sleeping Render instance while the visitor is still typing.
+        onFocus={warmUpApi}
         placeholder={placeholder}
-        placeholderTextColor="rgba(255,255,255,0.36)"
+        placeholderTextColor="rgba(255,255,255,0.55)"
         scrollEnabled={scrollEnabled}
         style={[styles.fieldInput, multiline && styles.fieldInputMultiline, style]}
         value={value}
@@ -266,7 +318,8 @@ function validateContactForm(form) {
     return "Name, email, and message are required.";
   }
 
-  if (!/\S+@\S+\.\S+/.test(form.email)) {
+  // Same pattern as the backend so nothing passes locally but fails remotely.
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.toLowerCase())) {
     return "Please provide a valid email.";
   }
 

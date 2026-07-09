@@ -52,6 +52,8 @@ export function getProjectIconName(slug) {
     case "speed-bump":
       return "traffic-light-outline";
     default:
-      return "shape-outline";
+      // Must be a name that exists in AppIcon's ICON_PATHS map, or the
+      // fallback renders nothing at all.
+      return "creation-outline";
   }
 }

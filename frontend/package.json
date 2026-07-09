@@ -7,8 +7,8 @@
     "start": "expo start",
     "dev": "expo start --web",
     "web": "expo start --web",
-    "build": "expo export --platform web",
-    "export:web": "expo export --platform web"
+    "build": "npm run export:web",
+    "export:web": "expo export --platform web && node -e \"require('fs').copyFileSync('dist/+not-found.html', 'dist/404.html')\""
   },
   "dependencies": {
     "expo": "~54.0.7",

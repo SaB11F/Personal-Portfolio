@@ -20,4 +20,10 @@ export const connectDB = async () => {
   }
 };
 
+export const disconnectDB = async () => {
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.connection.close();
+  }
+};
+
 export const isDatabaseReady = () => mongoose.connection.readyState === 1;

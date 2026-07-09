@@ -9,7 +9,8 @@ const portfolioContent = {
       "Full-stack software engineer with hands-on experience building production AI systems, scalable backend applications, and applied engineering products. Strong in MERN development, RAG architectures, pgVector, Pinecone, and enterprise AI integrations.",
     ctas: [
       { label: "Email me", href: "mailto:rene.kolednik@gmail.com" },
-      { label: "Call me", href: "tel:+386070244070" },
+      // E.164 drops the national leading zero: 070 244 070 -> +386 70 244 070
+      { label: "Call me", href: "tel:+38670244070" },
       { label: "GitHub", href: "https://github.com/SaB11F" },
     ],
     metrics: [
@@ -68,7 +69,7 @@ const portfolioContent = {
         "Contributed to development of a smart vending machine platform for automated bouquet sales, architecting a full-stack MERN solution and integrating backend systems with Raspberry Pi hardware for real-time device management.",
     },
     {
-      company: "Keski-Uudenmaan koulutuskuntayhtyma Keuda",
+      company: "Keski-Uudenmaan koulutuskuntayhtymä Keuda",
       role: "IT Support Intern",
       period: "Aug 2024 - Oct 2024",
       meta: "Internship · Järvenpää, Uusimaa, Finland · On-site",
@@ -204,7 +205,8 @@ const portfolioContent = {
   ],
   contact: {
     email: "rene.kolednik@gmail.com",
-    phone: "+386070244070",
+    phone: "+386 70 244 070",
+    phoneHref: "tel:+38670244070",
     location: "Videm pri Ptuju, Slovenia",
   },
 };

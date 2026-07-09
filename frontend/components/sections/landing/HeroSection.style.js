@@ -995,22 +995,4 @@ export const styles = StyleSheet.create({
     letterSpacing: 0.6,
     fontFamily: fonts.display,
   },
-  dotRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 6,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 999,
-    backgroundColor: "rgba(21, 23, 61, 0.16)",
-    borderWidth: 1,
-    borderColor: "rgba(21, 23, 61, 0.12)",
-  },
-  dotActive: {
-    backgroundColor: palette.purple,
-    borderColor: palette.purple,
-    width: 20,
-  },
 });

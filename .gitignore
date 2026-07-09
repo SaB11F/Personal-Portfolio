@@ -5,10 +5,15 @@ frontend/node_modules/
 
 # environment
 .env
-.env.local
-.env.*.local
+.env.*
 backend/.env
 frontend/.env
+# Templates hold no secrets and document required variables.
+!.env.example
+!backend/.env.example
+# EXPO_PUBLIC_* values are baked into the public client bundle — this file
+# holds no secrets and must be committed so fresh clones build correctly.
+!frontend/.env.production
 
 # Expo / build output
 frontend/.expo/
@@ -27,3 +32,9 @@ pnpm-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
