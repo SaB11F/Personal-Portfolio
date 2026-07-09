@@ -24,15 +24,17 @@ export const sendContactNotification = async ({
   }
 
   const safeName = escapeHeader(name);
-  const safeEmail = String(email).trim();
+  const safeEmail = escapeHeader(email);
   const safeCompany = company?.trim() || "Not provided";
-  const safeSubject = subject?.trim() || `Message from ${safeName}`;
+  const safeSubject = escapeHeader(subject) || `Message from ${safeName}`;
 
   try {
     const { error } = await resend.emails.send({
       from: process.env.CONTACT_FROM_EMAIL || DEFAULT_CONTACT_FROM,
       to: [process.env.CONTACT_TO_EMAIL],
-      replyTo: `${safeName} <${safeEmail}>`,
+      // Bare address only: a display name built from user input can smuggle
+      // an extra address (e.g. name "Eve <eve@evil.com>") into the header.
+      replyTo: safeEmail,
       subject: `Portfolio contact: ${safeSubject}`,
       text: [
         `Name: ${safeName}`,
@@ -68,7 +70,7 @@ export const sendContactNotification = async ({
 };
 
 function escapeHeader(value) {
-  return String(value)
+  return String(value ?? "")
     .replaceAll(/[\r\n]/g, " ")
     .trim();
 }
