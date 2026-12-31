@@ -59,26 +59,33 @@ The frontend deploys as a Render Static Site:
 and takes precedence). The export script copies `+not-found.html` to
 `404.html` so Render serves the branded 404 page.
 
-## Blog and LinkedIn
+## Lab page and LinkedIn
 
-Posts are Markdown files in `frontend/content/posts/`, named `YYYY-MM-DD-slug.md`
-(see `_TEMPLATE.md`). `npm run posts` (run automatically before `dev`, `web`,
-`start` and `export:web`) turns them into `frontend/data/posts.generated.json`,
-which feeds `/blog` and `/blog/<slug>`. Posts with `draft: true` are skipped.
+`/blog` (the Lab page) shows three kinds of post in one list, newest first:
 
-When a new post is merged to `main`, `.github/workflows/linkedin-publish.yml`
-waits until `https://kolednik.com/blog/<slug>` is live, then shares the post's
-`linkedin:` text with a link to the page.
+- **Hand-picked LinkedIn posts** in `frontend/data/blogContent.js`. They open on LinkedIn.
+- **Synced LinkedIn posts** in `frontend/data/linkedinSynced.json`, written by
+  `.github/workflows/linkedin-sync.yml` once a day. They open on LinkedIn.
+- **Site posts**: Markdown files in `frontend/content/posts/YYYY-MM-DD-slug.md`
+  (see `_TEMPLATE.md`), with their own page at `/blog/<slug>`. `npm run posts`
+  builds them into `frontend/data/posts.generated.json`; it runs automatically
+  before `dev`, `web`, `start` and `export:web`. Posts with `draft: true` are skipped.
 
-One-time setup:
+### LinkedIn sync setup (one time)
 
-1. Create an app at https://www.linkedin.com/developers/apps and add the
-   products **Share on LinkedIn** and **Sign In with LinkedIn using OpenID Connect**.
-2. Generate a token with scopes `openid profile w_member_social` in the
-   developer portal's OAuth token generator.
-3. Run `LINKEDIN_ACCESS_TOKEN=<token> node frontend/scripts/linkedin-publish.mjs --whoami`
-   to get your person URN.
-4. Add repository secrets `LINKEDIN_ACCESS_TOKEN` and `LINKEDIN_PERSON_URN`.
+The sync reads your own posts through LinkedIn's Member Data Portability API,
+which is self-serve for members in the EU/EEA and Switzerland.
 
-The token expires after 60 days. When it does, the workflow fails with a 401
-message; generate a new token and update the secret.
+1. At https://www.linkedin.com/developers/apps create an app. For the company
+   page, pick LinkedIn's "Member Data Portability (Member) Default Company";
+   do not create your own page.
+2. On the app's **Products** tab, request **Member Data Portability API (Member)**.
+3. In the developer portal's OAuth token generator, pick the app and the scope
+   `r_dma_portability_self_serve`, then allow access.
+4. Add the token as the repository secret `LINKEDIN_DMA_TOKEN`.
+5. Run the workflow once from the Actions tab. LinkedIn can take a day or two
+   to prepare the first snapshot; until then the run finds no posts.
+
+Only posts LinkedIn marks as public are synced, and only posts newer than the
+newest hand-picked entry. The token has no refresh: when it expires the run
+fails with a message saying so, and you repeat step 3 and update the secret.

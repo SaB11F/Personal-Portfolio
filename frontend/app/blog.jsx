@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { BlogFooter, BlogHero, FragmentCard } from "../components/blog";
 import { SectionNav } from "../components/navigation";
 import linkedinContent from "../data/blogContent";
+import syncedLinkedinPosts from "../data/linkedinSynced.json";
 import sitePosts from "../data/posts.generated.json";
 import { palette, webEffects } from "../lib/theme";
 import { useViewportWidth } from "../lib/useViewportWidth";
@@ -39,6 +40,8 @@ const linkedinPosts = [
     href: linkedinContent.featured.href,
   },
   ...linkedinContent.fragments,
+  // Added daily by scripts/linkedin-sync.mjs.
+  ...syncedLinkedinPosts,
 ].map((post) => ({ ...post, internal: false, sortKey: Date.parse(post.date) }));
 
 const allPosts = [
