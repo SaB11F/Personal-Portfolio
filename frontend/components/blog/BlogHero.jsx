@@ -1,5 +1,6 @@
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
+import { externalLinkProps } from "../../lib/linking";
 import WireframeGlobe from "./WireframeGlobe";
 import { styles } from "./BlogHero.style";
 
@@ -22,7 +23,7 @@ function BlogHero({ featured, isPhone, isWide }) {
         <View style={styles.metaRow}>
           <Text style={styles.metaText}>{featured.date}</Text>
           <View style={styles.metaDot} />
-          <Text style={styles.metaText}>{featured.readTime}</Text>
+          <Text style={styles.metaText}>{featured.topic}</Text>
         </View>
 
         <Text
@@ -37,14 +38,13 @@ function BlogHero({ featured, isPhone, isWide }) {
           {featured.titleLead}
           {"\n"}
           <Text style={styles.titleAccent}>{featured.titleAccent}</Text>
-          <Text>{featured.titleTrail}</Text>
         </Text>
 
         <Text style={[styles.dek, isPhone && styles.dekPhone]}>{featured.dek}</Text>
 
-        <View style={styles.statusPill}>
-          <Text style={styles.statusText}>{featured.status}</Text>
-        </View>
+        <Pressable {...externalLinkProps(featured.href)} style={styles.statusPill}>
+          <Text style={styles.statusText}>Read on LinkedIn</Text>
+        </Pressable>
       </View>
     </View>
   );

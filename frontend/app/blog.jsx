@@ -21,7 +21,7 @@ const SEO = {
   url: "https://kolednik.com/blog",
   title: "Lab — Rene Kolednik | Notes on engineering & AI systems",
   description:
-    "Field notes and long-form writing from Rene Kolednik on full-stack engineering, AI systems, and applied product work.",
+    "LinkedIn posts from Rene Kolednik on AI agents, engineering, and the projects and events behind them.",
 };
 
 function BlogScreen() {
@@ -83,7 +83,7 @@ function BlogScreen() {
                 aria-level={2}
                 style={styles.sectionTitle}
               >
-                Latest Fragments
+                More LinkedIn posts
               </Text>
             </View>
 
