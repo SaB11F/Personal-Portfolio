@@ -11,10 +11,10 @@ Express API for the portfolio frontend.
 
 Create `backend/.env` and configure:
 
-- `CLIENT_URL` with your frontend domain once it is deployed
+- Optional: `CLIENT_URL` with extra allowed origins (`https://kolednik.com` is always allowed)
 - `MONGO_URI` if you want to store messages in MongoDB
-- `RESEND_API_KEY` plus `CONTACT_TO_EMAIL` if you want messages emailed to you
-- Optional: `CONTACT_FROM_EMAIL` to control the sender identity instead of the default Resend onboarding sender
+- `RESEND_API_KEY` and `CONTACT_TO_EMAIL` (required, the server exits without them)
+- Optional: `CONTACT_FROM_EMAIL` to control the sender identity instead of the default Resend onboarding sender, which only delivers to the Resend account's own email
 
 ## Render Deployment
 
@@ -28,5 +28,4 @@ In Render:
    - Build Command: `npm install`
    - Start Command: `npm start`
    - Health Check Path: `/api/health`
-3. Set `CLIENT_URL` after your frontend URL is known.
-4. Add `MONGO_URI`, `RESEND_API_KEY`, and `CONTACT_TO_EMAIL` later when you are ready to enable persistent contact storage and email delivery.
+3. Set `RESEND_API_KEY` and `CONTACT_TO_EMAIL`. Add `MONGO_URI` if you also want messages stored.

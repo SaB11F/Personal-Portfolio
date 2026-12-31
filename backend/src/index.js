@@ -24,18 +24,20 @@ app.set("trust proxy", Number(process.env.TRUST_PROXY ?? 1));
 app.disable("x-powered-by");
 
 const normalizeOrigin = (origin) => origin.trim().replace(/\/+$/, "");
-const allowedOrigins = process.env.CLIENT_URL
-  ? process.env.CLIENT_URL.split(",")
-      .map((origin) => origin.trim())
-      .filter(Boolean)
-      .map(normalizeOrigin)
-  : [];
+// The live site is always allowed: when only CLIENT_URL listed it, a missing or
+// mistyped value on the host silently blocked every contact form submission.
+const SITE_ORIGIN = "https://kolednik.com";
+const extraOrigins = (process.env.CLIENT_URL ?? "")
+  .split(",")
+  .map(normalizeOrigin)
+  .filter(Boolean);
+const allowedOrigins = [SITE_ORIGIN, ...extraOrigins];
 const corsOptions = {
   origin: (origin, callback) => {
     // Same-origin or server-to-server requests (no Origin header) — always allow
     if (!origin) return callback(null, true);
     // In development with no CLIENT_URL set, allow everything for convenience
-    if (isDev && !allowedOrigins.length) return callback(null, true);
+    if (isDev && !extraOrigins.length) return callback(null, true);
     // Disallowed origins get a response without CORS headers (the browser
     // blocks it); passing an Error here would surface as a 500 instead.
     const isAllowed = allowedOrigins.includes(normalizeOrigin(origin));
@@ -49,10 +51,10 @@ const corsOptions = {
   optionsSuccessStatus: 204,
 };
 
+// CORS comes before body parsing so parse errors reach the browser too.
+app.use(cors(corsOptions));
 // The contact form payload tops out around 6 KB; anything larger is abuse.
 app.use(express.json({ limit: "50kb" }));
-app.use(cors(corsOptions));
-app.options(/.*/, cors(corsOptions));
 
 app.get("/api/health", (_req, res) => {
   res.json({
