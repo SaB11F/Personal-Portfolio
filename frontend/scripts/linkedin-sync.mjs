@@ -139,9 +139,21 @@ async function main() {
     added.push(entry);
   }
 
+  console.log(`linkedin-sync: ${rows.length} row(s) read, ${added.length} new post(s) found`);
+  if (args.includes("--dry-run")) {
+    const publicPosts = rows.map(toEntry).filter(Boolean);
+    const visibilities = [...new Set(rows.map((row) => String(row.Visibility)))].join(", ");
+    console.log(`public feed posts in snapshot: ${publicPosts.length}; visibilities seen: ${visibilities}; cutoff: after ${since}`);
+    for (const post of added) {
+      console.log(`- ${post.date} | ${post.topic} | ${post.title}\n  ${post.excerpt}\n  ${post.href}`);
+    }
+    console.log("dry run: nothing written");
+    return;
+  }
+
   const all = [...existing, ...added].sort((a, b) => b.isoDate.localeCompare(a.isoDate));
   fs.writeFileSync(OUT_FILE, `${JSON.stringify(all, null, 2)}\n`);
-  console.log(`linkedin-sync: ${rows.length} row(s) read, ${added.length} new post(s) added`);
+  console.log(`linkedin-sync: ${added.length} new post(s) added`);
 }
 
 main();

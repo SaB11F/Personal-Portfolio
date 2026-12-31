@@ -1,0 +1,22 @@
+name: "linkedin-sync-dry-run"
+
+# Reads LinkedIn posts and prints what the sync would add. Writes and commits nothing.
+on:
+  push:
+    branches: [linkedin-dry-run]
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: "dry-run"
+        working-directory: frontend
+        env:
+          LINKEDIN_DMA_TOKEN: ${{ secrets.LINKEDIN_DMA_TOKEN }}
+          NODE_NO_WARNINGS: "1"
+        run: node scripts/linkedin-sync.mjs --dry-run
