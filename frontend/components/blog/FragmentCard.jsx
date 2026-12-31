@@ -7,7 +7,7 @@ import { META_ICON_COLOR, styles } from "./FragmentCard.style";
 function FragmentCard({ isPhone, post }) {
   return (
     <Pressable
-      {...externalLinkProps(post.href)}
+      {...externalLinkProps(post.href, { newTab: !post.internal })}
       style={[styles.card, isPhone && styles.cardPhone]}
     >
       {isPhone ? null : <View style={styles.thumb} />}
@@ -32,8 +32,14 @@ function FragmentCard({ isPhone, post }) {
             <Text style={styles.metaText}>{post.date}</Text>
           </View>
           <View style={styles.metaItem}>
-            <AppIcon color={META_ICON_COLOR} name="arrow-top-right" size={13} />
-            <Text style={styles.metaText}>Read on LinkedIn</Text>
+            <AppIcon
+              color={META_ICON_COLOR}
+              name={post.internal ? "arrow-right" : "arrow-top-right"}
+              size={13}
+            />
+            <Text style={styles.metaText}>
+              {post.internal ? "Read post" : "Read on LinkedIn"}
+            </Text>
           </View>
         </View>
       </View>

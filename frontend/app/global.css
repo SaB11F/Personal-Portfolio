@@ -90,3 +90,58 @@ html,
 body {
   font-family: "Space Grotesk", sans-serif;
 }
+
+/* Blog post body, rendered from Markdown at build time. */
+.post-body {
+  color: #241f3e;
+  font-size: 18px;
+  line-height: 1.7;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.post-body h2,
+.post-body h3 {
+  color: #15173d;
+  font-family: "Space Grotesk", sans-serif;
+  letter-spacing: -0.02em;
+  margin: 2em 0 0.6em;
+}
+.post-body p,
+.post-body ul,
+.post-body ol {
+  margin: 0 0 1.1em;
+}
+.post-body a {
+  color: #982598;
+}
+.post-body img {
+  max-width: 100%;
+  border-radius: 16px;
+}
+.post-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+  background: rgba(21, 23, 61, 0.06);
+  padding: 0.1em 0.35em;
+  border-radius: 6px;
+}
+.post-body pre {
+  background: #15173d;
+  color: #fff9fc;
+  padding: 16px 18px;
+  border-radius: 14px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+.post-body pre code {
+  background: none;
+  padding: 0;
+}
+.post-body blockquote {
+  margin: 0 0 1.1em;
+  padding-left: 16px;
+  border-left: 3px solid #e491c9;
+  color: #6a6280;
+}
+.post-body > :first-child {
+  margin-top: 0;
+}

@@ -36,14 +36,23 @@ function BlogHero({ featured, isPhone, isWide }) {
           ]}
         >
           {featured.titleLead}
-          {"\n"}
-          <Text style={styles.titleAccent}>{featured.titleAccent}</Text>
+          {featured.titleAccent ? (
+            <>
+              {"\n"}
+              <Text style={styles.titleAccent}>{featured.titleAccent}</Text>
+            </>
+          ) : null}
         </Text>
 
         <Text style={[styles.dek, isPhone && styles.dekPhone]}>{featured.dek}</Text>
 
-        <Pressable {...externalLinkProps(featured.href)} style={styles.statusPill}>
-          <Text style={styles.statusText}>Read on LinkedIn</Text>
+        <Pressable
+          {...externalLinkProps(featured.href, { newTab: !featured.internal })}
+          style={styles.statusPill}
+        >
+          <Text style={styles.statusText}>
+            {featured.internal ? "Read post" : "Read on LinkedIn"}
+          </Text>
         </Pressable>
       </View>
     </View>
