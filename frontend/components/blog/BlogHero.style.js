@@ -106,36 +106,16 @@ export const styles = StyleSheet.create({
     lineHeight: 24,
     maxWidth: "100%",
   },
-  ctaButton: {
+  statusPill: {
     marginTop: 8,
     alignSelf: "flex-start",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 26,
-    paddingVertical: 16,
-    borderRadius: 16,
-    backgroundColor: palette.purple,
-    ...(Platform.OS === "web"
-      ? {
-          backgroundImage: "linear-gradient(135deg, #982598 0%, #6B1A6B 100%)",
-          boxShadow: "0 18px 40px -14px rgba(152, 37, 152, 0.5)",
-          transitionDuration: "200ms",
-          transitionProperty: "transform, box-shadow",
-          transitionTimingFunction: "ease-out",
-        }
-      : {}),
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 999,
+    backgroundColor: "rgba(152, 37, 152, 0.1)",
   },
-  ctaButtonHovered: {
-    transform: [{ translateY: -2 }],
-    ...(Platform.OS === "web"
-      ? {
-          boxShadow: "0 24px 50px -14px rgba(152, 37, 152, 0.6)",
-        }
-      : {}),
-  },
-  ctaText: {
-    color: "#FFFFFF",
+  statusText: {
+    color: palette.purple,
     fontSize: 13,
     fontWeight: "800",
     letterSpacing: 0.2,

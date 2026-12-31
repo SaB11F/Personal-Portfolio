@@ -3,7 +3,7 @@ import { Pressable, View } from "react-native";
 import { AppIcon } from "../../common";
 import { styles } from "./HeroSection.style";
 
-function OrbitControlButton({ isCompact, label, onPress }) {
+function OrbitControlButton({ isCompact, isNarrowWide, label, onPress }) {
   return (
     <Pressable
       accessibilityLabel={label}
@@ -12,6 +12,7 @@ function OrbitControlButton({ isCompact, label, onPress }) {
       style={[
         styles.orbitControlDock,
         isCompact && styles.orbitControlDockCompact,
+        isNarrowWide && styles.orbitControlDockNarrowWide,
       ]}
     >
       <View

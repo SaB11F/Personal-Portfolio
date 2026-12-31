@@ -6,7 +6,6 @@ import {
   Pressable,
   ScrollView,
   Text,
-  useWindowDimensions,
   View,
 } from "react-native";
 
@@ -20,8 +19,13 @@ import {
 } from "./HeroSection.constants";
 import OrbitGhostArtwork from "./OrbitGhostArtwork";
 import OrbitControlButton from "./OrbitControlButton";
-import { getOrbitCardState, getProjectIconName } from "./HeroSection.helpers";
+import {
+  getFrontCardLeft,
+  getOrbitCardState,
+  getProjectIconName,
+} from "./HeroSection.helpers";
 import { styles } from "./HeroSection.style";
+import { useViewportWidth } from "../../../lib/useViewportWidth";
 
 const PROJECT_IMAGE_SOURCES = {
   "rag-assistant": require("../../../assets/orbital_cards/web/ersko-card.jpg"),
@@ -31,6 +35,12 @@ const PROJECT_IMAGE_SOURCES = {
   "esa-cansat": require("../../../assets/gallery/ring/cansat-card.jpg"),
 };
 
+// Between 1024px and this width the intro panel would cover the front card, so
+// it shrinks to end where that card begins.
+const NARROW_WIDE_MAX_WIDTH = 1320;
+// Horizontal padding of the page wrapper in app/index.jsx.
+const PAGE_GUTTER = 16;
+
 const SWIPE_CAPTURE_DISTANCE = 12;
 const SWIPE_TRIGGER_DISTANCE = 42;
 // Below this opacity an orbit card has rotated to the back of the ring and is
@@ -38,13 +48,14 @@ const SWIPE_TRIGGER_DISTANCE = 42;
 const ORBIT_CARD_INTERACTIVE_OPACITY = 0.5;
 
 function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, projects }) {
-  const { width: screenWidth } = useWindowDimensions();
+  const screenWidth = useViewportWidth();
   const [orbitStep, setOrbitStep] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const carouselCardWidth = screenWidth - 64;
   const carouselCardGap = 12;
-  const cardWidth = isWide ? 548 : 288;
-  const cardHeight = isWide ? 638 : 356;
+  const cardWidth = isWide ? 548 : 400;
+  const cardHeight = isWide ? 638 : 600;
+  const isNarrowWide = isWide && screenWidth < NARROW_WIDE_MAX_WIDTH;
   const defaultGithubUrl =
     hero.ctas.find((cta) => cta.label.toLowerCase() === "github")?.href || null;
   const totalProjects = projects.length;
@@ -502,7 +513,15 @@ function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, proje
             </View>
           </View>
 
-          <View style={[styles.overlayPanel, !isWide && styles.overlayPanelCompact]}>
+          <View
+            style={[
+              styles.overlayPanel,
+              !isWide && styles.overlayPanelCompact,
+              isNarrowWide && {
+                maxWidth: getFrontCardLeft(screenWidth - PAGE_GUTTER, cardWidth) - 32,
+              },
+            ]}
+          >
             <View
               style={[
                 surface,
@@ -520,7 +539,10 @@ function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, proje
               <Text
                 accessibilityRole="header"
                 aria-level={1}
-                style={[styles.name, !isWide && styles.nameCompact]}
+                style={[
+                  styles.name,
+                  (!isWide || isNarrowWide) && styles.nameCompact,
+                ]}
               >
                 {hero.name}
               </Text>
@@ -581,6 +603,7 @@ function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, proje
           {totalProjects > 1 ? (
             <OrbitControlButton
               isCompact={!isWide}
+              isNarrowWide={isNarrowWide}
               label={
                 nextProjectTitle
                   ? `Show next project: ${nextProjectTitle}`

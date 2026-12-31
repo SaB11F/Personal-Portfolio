@@ -1,5 +1,4 @@
 const blogContent = {
-  topicsLabel: "All Topics",
   featured: {
     eyebrow: "Featured Manuscript",
     date: "October 24, 2024",
@@ -9,8 +8,7 @@ const blogContent = {
     titleTrail: " in UI",
     dek:
       "A deep dive into the transition from static grids to orbital, physics-based UI interaction models for future spatial computing.",
-    cta: "Read Full Manuscript",
-    href: "#",
+    status: "Coming soon",
   },
   fragments: [
     {
@@ -21,7 +19,6 @@ const blogContent = {
       topic: "Engineering",
       date: "Oct 12, 2024",
       readTime: "5 min read",
-      href: "#",
     },
     {
       slug: "orbital-hierarchy-z-index-depth",
@@ -31,7 +28,6 @@ const blogContent = {
       topic: "UX Theory",
       date: "Sep 28, 2024",
       readTime: "8 min read",
-      href: "#",
     },
     {
       slug: "micro-interactions-as-feedback",
@@ -41,7 +37,6 @@ const blogContent = {
       topic: "Animation",
       date: "Sep 15, 2024",
       readTime: "4 min read",
-      href: "#",
     },
   ],
 };

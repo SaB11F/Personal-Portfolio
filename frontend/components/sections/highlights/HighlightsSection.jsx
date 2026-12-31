@@ -1,12 +1,13 @@
 import { memo, useState } from "react";
-import { Platform, Pressable, Text, useWindowDimensions, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 
 import { AppIcon } from "../../common";
 import { palette } from "../../../lib/theme";
 import { styles } from "./HighlightsSection.style";
+import { useViewportWidth } from "../../../lib/useViewportWidth";
 
 function HighlightsSection({ education }) {
-  const { width } = useWindowDimensions();
+  const width = useViewportWidth();
   const isPhone = width < 640;
   const isTablet = width >= 768 && !isPhone;
   const cards = education.slice(0, 3);

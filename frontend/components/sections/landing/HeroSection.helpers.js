@@ -1,5 +1,12 @@
 import { Platform } from "react-native";
 
+const WIDE_ANCHOR_LEFT = 0.74;
+
+// Left edge of the front card in the wide layout.
+export function getFrontCardLeft(sceneWidth, cardWidth) {
+  return sceneWidth * WIDE_ANCHOR_LEFT - cardWidth / 2;
+}
+
 export function getOrbitCardState({
   angle,
   cardHeight,
@@ -18,8 +25,8 @@ export function getOrbitCardState({
   const blur = Math.max(0, (400 - z) / 100);
 
   return {
-    anchorLeft: isWide ? "74%" : "56%",
-    anchorTop: isWide ? "32%" : "61%",
+    anchorLeft: isWide ? `${WIDE_ANCHOR_LEFT * 100}%` : "50%",
+    anchorTop: isWide ? "32%" : "45%",
     opacity: Math.max(0.16, (z + 500) / 900),
     transform: [
       { perspective: 1200 },

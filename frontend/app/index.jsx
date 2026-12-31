@@ -7,7 +7,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -23,8 +22,9 @@ import {
 } from "../components/sections";
 import portfolioContent from "../data/portfolioContent";
 import { palette, webEffects } from "../lib/theme";
+import { useViewportWidth } from "../lib/useViewportWidth";
 
-// Poll for the target section's layout offset instead of guessing a delay.
+// Poll for the target section to mount instead of guessing a delay.
 const SCROLL_RETRY_MS = 50;
 const MAX_SCROLL_ATTEMPTS = 40; // ~2s before giving up
 
@@ -39,16 +39,13 @@ const SEO = {
 
 function HomeScreen() {
   const scrollViewRef = useRef(null);
-  const sectionOffsets = useRef({});
+  const pageRef = useRef(null);
+  const sectionNodes = useRef({});
   const router = useRouter();
   const { section } = useLocalSearchParams();
-  const { width } = useWindowDimensions();
+  const width = useViewportWidth();
   const isWide = width >= 1024;
   const isPhone = width < 640;
-
-  const registerSection = useCallback((key, y) => {
-    sectionOffsets.current[key] = Math.max(0, y - 12);
-  }, []);
 
   const handleNavigate = useCallback(
     (key) => {
@@ -57,16 +54,20 @@ function HomeScreen() {
         return;
       }
 
-      scrollViewRef.current?.scrollTo({
-        y: sectionOffsets.current[key] ?? sectionOffsets.current.top ?? 0,
-        animated: true
+      // Measured on demand: onLayout does not fire when a section merely moves
+      // because something above it changed height, so cached offsets go stale.
+      sectionNodes.current[key]?.measureLayout(pageRef.current, (_x, y) => {
+        scrollViewRef.current?.scrollTo({
+          y: Math.max(0, y - 12),
+          animated: true
+        });
       });
     },
     [router]
   );
 
-  // Arriving from the blog with /?section=<key>: wait for onLayout to register
-  // the target offset rather than guessing a delay, then drop the param so a
+  // Arriving from the blog with /?section=<key>: wait for the target section
+  // to mount rather than guessing a delay, then drop the param so a
   // reload doesn't yank the user back down the page.
   //
   // The param is cleared with history.replaceState rather than router.replace:
@@ -96,7 +97,7 @@ function HomeScreen() {
         return;
       }
 
-      const isRegistered = sectionOffsets.current[section] != null;
+      const isRegistered = sectionNodes.current[section] != null;
 
       if (isRegistered) {
         handleNavigate(section);
@@ -154,11 +155,14 @@ function HomeScreen() {
             <SectionNav isWide={isWide} onNavigate={handleNavigate} />
           </View>
 
-          <View style={[styles.page, isPhone && styles.pagePhone]}>
+          <View
+            ref={pageRef}
+            role="main"
+            style={[styles.page, isPhone && styles.pagePhone]}
+          >
             <View
-              onLayout={(event) => {
-                registerSection("top", event.nativeEvent.layout.y);
-                registerSection("orbit", event.nativeEvent.layout.y);
+              ref={(node) => {
+                sectionNodes.current.orbit = node;
               }}
             >
               <HeroSection
@@ -176,36 +180,36 @@ function HomeScreen() {
             </View>
 
             <View
-              onLayout={(event) =>
-                registerSection("experience", event.nativeEvent.layout.y)
-              }
+              ref={(node) => {
+                sectionNodes.current.experience = node;
+              }}
               style={[styles.photoRingExitGap, isPhone && styles.photoRingExitGapPhone]}
             >
               <ExperienceSection experience={portfolioContent.experience} />
             </View>
 
             <View
-              onLayout={(event) =>
-                registerSection("skills", event.nativeEvent.layout.y)
-              }
+              ref={(node) => {
+                sectionNodes.current.skills = node;
+              }}
               style={[styles.sectionGap, isPhone && styles.sectionGapPhone]}
             >
               <SkillsSection isWide={isWide} skills={portfolioContent.skills} />
             </View>
 
             <View
-              onLayout={(event) =>
-                registerSection("education", event.nativeEvent.layout.y)
-              }
+              ref={(node) => {
+                sectionNodes.current.education = node;
+              }}
               style={[styles.sectionGap, isPhone && styles.sectionGapPhone]}
             >
               <HighlightsSection education={portfolioContent.education} />
             </View>
 
             <View
-              onLayout={(event) =>
-                registerSection("contact", event.nativeEvent.layout.y)
-              }
+              ref={(node) => {
+                sectionNodes.current.contact = node;
+              }}
               style={[styles.sectionGap, isPhone && styles.sectionGapPhone]}
             >
               <ContactSection contact={portfolioContent.contact} isPhone={isPhone} isWide={isWide} />
@@ -232,7 +236,10 @@ const styles = StyleSheet.create({
   scrollContent: {
     position: "relative",
     zIndex: 1,
-    paddingBottom: 48
+    paddingBottom: 48,
+    // Clip, not hidden: tabbing to an off-screen card must not be able to
+    // scroll the whole page sideways.
+    ...(Platform.OS === "web" ? { overflowX: "clip" } : {})
   },
   navWrapper: {
     paddingHorizontal: 18,

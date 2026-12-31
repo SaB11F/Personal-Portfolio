@@ -18,8 +18,9 @@ export const styles = StyleSheet.create({
     paddingTop: 44,
   },
   sceneCompact: {
-    minHeight: 900,
-    justifyContent: "flex-start",
+    // The cards sit below the intro panel; they come first in the DOM.
+    flexDirection: "column-reverse",
+    minHeight: 0,
     paddingTop: 26,
   },
   orbitBackdrop: {
@@ -39,7 +40,8 @@ export const styles = StyleSheet.create({
     bottom: 0,
   },
   orbitBackdropCompact: {
-    top: 108,
+    position: "relative",
+    height: 740,
   },
   orbitGlow: {
     position: "absolute",
@@ -351,15 +353,21 @@ export const styles = StyleSheet.create({
   },
   orbitControlDock: {
     position: "absolute",
-    right: -48,
+    right: 8,
     top: "50%",
     zIndex: 30,
     transform: [{ translateY: -40 }],
   },
+  // Level with the card image: at these widths the button overlaps the front
+  // card and would otherwise cover its text.
+  orbitControlDockNarrowWide: {
+    transform: [{ translateY: -240 }],
+  },
   orbitControlDockCompact: {
-    right: -12,
-    top: "50%",
-    transform: [{ translateY: -34 }],
+    right: 8,
+    top: "auto",
+    bottom: 336,
+    transform: [],
   },
   orbitControlButton: {
     width: 80,
@@ -920,8 +928,11 @@ export const styles = StyleSheet.create({
       : {}),
   },
   phoneCtaFull: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 0,
+    alignItems: "center",
     justifyContent: "center",
+    paddingHorizontal: 14,
   },
   phoneCarouselWrap: {
     gap: 14,

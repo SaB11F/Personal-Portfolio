@@ -19,9 +19,6 @@ export const styles = StyleSheet.create({
       ? {
           backdropFilter: "blur(14px)",
           boxShadow: "0 18px 50px rgba(21, 23, 61, 0.06)",
-          transitionDuration: "220ms",
-          transitionProperty: "transform, box-shadow, border-color",
-          transitionTimingFunction: "ease-out",
         }
       : {}),
   },
@@ -29,15 +26,6 @@ export const styles = StyleSheet.create({
     flexDirection: "column",
     alignItems: "stretch",
     gap: 16,
-  },
-  cardHovered: {
-    transform: [{ translateY: -3 }],
-    borderColor: "rgba(152, 37, 152, 0.16)",
-    ...(Platform.OS === "web"
-      ? {
-          boxShadow: "0 26px 60px rgba(152, 37, 152, 0.13)",
-        }
-      : {}),
   },
   thumb: {
     width: 92,

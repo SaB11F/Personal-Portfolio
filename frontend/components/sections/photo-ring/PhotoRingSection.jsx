@@ -7,7 +7,6 @@ import {
   Platform,
   Pressable,
   Text,
-  useWindowDimensions,
   View,
 } from "react-native";
 
@@ -24,9 +23,10 @@ import {
   wrapTrackPosition,
 } from "./PhotoRingSection.helpers";
 import { styles } from "./PhotoRingSection.style";
+import { useViewportWidth } from "../../../lib/useViewportWidth";
 
 function PhotoRingSection() {
-  const { width } = useWindowDimensions();
+  const width = useViewportWidth();
   const { cardWidth, cardHeight, gap, spill, verticalPadding } = useMemo(
     () => getRingMetrics(width),
     [width]
@@ -563,7 +563,7 @@ const RingCard = memo(function RingCard({
       ]}
     >
       <Pressable
-        accessibilityLabel={`Open photo: ${item.title}`}
+        accessibilityLabel={`${item.category} ${item.title}, open photo`}
         accessibilityRole="button"
         // tabIndex, not focusable: react-native-web's Pressable always passes
         // an explicit tabIndex, which overrides the focusable prop. The

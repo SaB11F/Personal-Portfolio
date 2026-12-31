@@ -1,10 +1,11 @@
-import { Platform, Text, useWindowDimensions, View } from "react-native";
+import { Platform, Text, View } from "react-native";
 
 import { surface } from "../../../lib/theme";
 import { styles } from "./ExperienceSection.style";
+import { useViewportWidth } from "../../../lib/useViewportWidth";
 
 function ExperienceSection({ experience }) {
-  const { width } = useWindowDimensions();
+  const width = useViewportWidth();
   const isCompact = width < 920;
   const isPhone = width < 640;
 

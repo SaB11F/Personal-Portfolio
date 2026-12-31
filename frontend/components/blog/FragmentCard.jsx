@@ -1,23 +1,11 @@
-import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { AppIcon } from "../common";
 import { META_ICON_COLOR, styles } from "./FragmentCard.style";
 
-function FragmentCard({ isPhone, onPress, post }) {
-  const [hovered, setHovered] = useState(false);
-
+function FragmentCard({ isPhone, post }) {
   return (
-    <Pressable
-      onHoverIn={() => setHovered(true)}
-      onHoverOut={() => setHovered(false)}
-      onPress={onPress}
-      style={[
-        styles.card,
-        isPhone && styles.cardPhone,
-        hovered && styles.cardHovered,
-      ]}
-    >
+    <View style={[styles.card, isPhone && styles.cardPhone]}>
       <View style={[styles.thumb, isPhone && styles.thumbPhone]} />
 
       <View style={styles.body}>
@@ -45,7 +33,7 @@ function FragmentCard({ isPhone, onPress, post }) {
           </View>
         </View>
       </View>
-    </Pressable>
+    </View>
   );
 }
 
