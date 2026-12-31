@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      # Same commands as the Render static site build.
+      - run: npm ci --prefix frontend
+      - run: npm --prefix frontend run export:web
+      - name: Check exported pages
+        run: |
+          for page in index blog 404; do
+            test -s "frontend/dist/$page.html" || { echo "::error::dist/$page.html is missing"; exit 1; }
+          done
+
+  backend:
+    name: Backend smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      # Dummy values: the API exits without them, and nothing here sends email.
+      RESEND_API_KEY: re_ci_dummy
+      CONTACT_TO_EMAIL: ci@example.com
+      MONGO_URI: ""
+      PORT: 5000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - name: Start API and check its routes
+        run: |
+          node src/index.js &
+          curl -fsS --retry 10 --retry-delay 1 --retry-connrefused http://localhost:5000/api/health
+          echo
+          status=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+            -H 'Content-Type: application/json' -d '{}' http://localhost:5000/api/contact)
+          test "$status" = 400 || { echo "::error::Empty contact form returned $status, expected 400"; exit 1; }
+
+  e2e:
+    name: Playwright
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+      - run: npm ci
+      # Playwright starts the Expo dev server, which needs the frontend deps.
+      - run: npm ci --prefix frontend
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
