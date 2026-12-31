@@ -1,0 +1,60 @@
+name: "linkedin-publish"
+
+# When a new post lands on main (a merged draft PR), wait for kolednik.com to
+# serve it, then share it on LinkedIn. Edits to existing posts are not re-posted.
+on:
+  push:
+    branches: [main]
+    paths: ["frontend/content/posts/*.md"]
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "Post to share, e.g. frontend/content/posts/2027-01-05-x.md"
+        required: true
+
+concurrency:
+  group: linkedin-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: "install-frontend-deps"
+        working-directory: frontend
+        run: npm ci
+
+      - name: "find-new-posts"
+        id: posts
+        env:
+          BEFORE: ${{ github.event.before }}
+          INPUT_FILE: ${{ inputs.file }}
+        run: |
+          if [ -n "$INPUT_FILE" ]; then
+            files="${INPUT_FILE#frontend/}"
+          else
+            files=$(git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" -- 'frontend/content/posts/*.md' \
+              | grep -v '/_' | sed 's#^frontend/##' | tr '\n' ' ')
+          fi
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "New posts: ${files:-none}"
+
+      - name: "share-on-linkedin"
+        if: steps.posts.outputs.files != ''
+        working-directory: frontend
+        env:
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
+          FILES: ${{ steps.posts.outputs.files }}
+        run: node scripts/linkedin-publish.mjs $FILES

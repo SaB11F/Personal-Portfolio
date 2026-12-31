@@ -13,7 +13,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BlogFooter, BlogHero, FragmentCard } from "../components/blog";
 import { SectionNav } from "../components/navigation";
-import blogContent from "../data/blogContent";
+import placeholderContent from "../data/blogContent";
+import posts from "../data/posts.generated.json";
 import { palette, webEffects } from "../lib/theme";
 import { useViewportWidth } from "../lib/useViewportWidth";
 
@@ -23,6 +24,28 @@ const SEO = {
   description:
     "Field notes and long-form writing from Rene Kolednik on full-stack engineering, AI systems, and applied product work.",
 };
+
+// Real posts replace the placeholder content once at least one is published.
+const blogContent = posts.length
+  ? {
+      featured: {
+        eyebrow: "Latest Post",
+        date: posts[0].dateLabel,
+        readTime: posts[0].readTime,
+        titleLead: posts[0].title,
+        titleAccent: "",
+        titleTrail: "",
+        dek: posts[0].excerpt,
+        href: `/blog/${posts[0].slug}`,
+        status: "Read post",
+      },
+      fragments: posts.slice(1).map((post) => ({
+        ...post,
+        date: post.dateLabel,
+        href: `/blog/${post.slug}`,
+      })),
+    }
+  : placeholderContent;
 
 function BlogScreen() {
   const width = useViewportWidth();
@@ -77,25 +100,29 @@ function BlogScreen() {
               isWide={isWide}
             />
 
-            <View style={styles.sectionHeaderRow}>
-              <Text
-                accessibilityRole="header"
-                aria-level={2}
-                style={styles.sectionTitle}
-              >
-                Latest Fragments
-              </Text>
-            </View>
+            {blogContent.fragments.length > 0 && (
+              <>
+                <View style={styles.sectionHeaderRow}>
+                  <Text
+                    accessibilityRole="header"
+                    aria-level={2}
+                    style={styles.sectionTitle}
+                  >
+                    Latest Fragments
+                  </Text>
+                </View>
 
-            <View style={styles.cardsList}>
-              {blogContent.fragments.map((post) => (
-                <FragmentCard
-                  isPhone={isPhone}
-                  key={post.slug}
-                  post={post}
-                />
-              ))}
-            </View>
+                <View style={styles.cardsList}>
+                  {blogContent.fragments.map((post) => (
+                    <FragmentCard
+                      isPhone={isPhone}
+                      key={post.slug}
+                      post={post}
+                    />
+                  ))}
+                </View>
+              </>
+            )}
           </View>
 
           <BlogFooter isPhone={isPhone} />

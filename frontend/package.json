@@ -8,7 +8,12 @@
     "dev": "expo start --web",
     "web": "expo start --web",
     "build": "npm run export:web",
-    "export:web": "expo export --platform web && node -e \"require('fs').copyFileSync('dist/+not-found.html', 'dist/404.html')\""
+    "export:web": "expo export --platform web && node -e \"require('fs').copyFileSync('dist/+not-found.html', 'dist/404.html')\"",
+    "posts": "node scripts/build-posts.mjs",
+    "prestart": "npm run posts",
+    "predev": "npm run posts",
+    "preweb": "npm run posts",
+    "preexport:web": "npm run posts"
   },
   "dependencies": {
     "expo": "~54.0.7",
@@ -23,7 +28,9 @@
     "react-native-web": "~0.21.0"
   },
   "devDependencies": {
-    "babel-preset-expo": "~54.0.6"
+    "babel-preset-expo": "~54.0.6",
+    "gray-matter": "^4.0.3",
+    "marked": "^15.0.12"
   },
   "optionalDependencies": {
     "lightningcss-linux-x64-gnu": "^1.32.0"

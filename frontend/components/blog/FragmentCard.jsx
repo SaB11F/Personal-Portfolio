@@ -1,10 +1,11 @@
-import { Text, View } from "react-native";
+import { Link } from "expo-router";
+import { Pressable, Text, View } from "react-native";
 
 import { AppIcon } from "../common";
 import { META_ICON_COLOR, styles } from "./FragmentCard.style";
 
 function FragmentCard({ isPhone, post }) {
-  return (
+  const card = (
     <View style={[styles.card, isPhone && styles.cardPhone]}>
       <View style={[styles.thumb, isPhone && styles.thumbPhone]} />
 
@@ -34,6 +35,16 @@ function FragmentCard({ isPhone, post }) {
         </View>
       </View>
     </View>
+  );
+
+  if (!post.href) {
+    return card;
+  }
+
+  return (
+    <Link asChild href={post.href}>
+      <Pressable accessibilityRole="link">{card}</Pressable>
+    </Link>
   );
 }
 
