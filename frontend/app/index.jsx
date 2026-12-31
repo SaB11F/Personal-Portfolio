@@ -32,9 +32,9 @@ const SEO = {
   url: "https://kolednik.com/",
   title: "Rene Kolednik | Full-Stack Software Engineer",
   description:
-    "Portfolio of Rene Kolednik, a full-stack software engineer building MERN applications, AI systems, scalable backend services, and real-world engineering products.",
+    "Portfolio of Rene Kolednik, a full-stack software engineer building AI agents, robotics software, and full-stack products.",
   keywords:
-    "Rene Kolednik, full-stack software engineer, MERN developer, AI systems, portfolio, backend, React, Node.js"
+    "Rene Kolednik, full-stack software engineer, AI engineer, AI agents, robotics, portfolio, backend, React, Node.js"
 };
 
 function HomeScreen() {

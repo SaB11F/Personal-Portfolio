@@ -12,6 +12,11 @@ export const SKILL_NODES = [
   { label: "Pinecone", tone: "pink", width: 106, x: 0, y: 122 },
   { label: "Docker", tone: "soft", width: 102, x: 132, y: 122 },
   { label: "Render", tone: "soft", width: 104, x: 252, y: 122 },
+  { label: "MCP", tone: "purple", width: 82, x: 374, y: 122 },
+  { label: "LangGraph", tone: "purple", width: 122, x: 0, y: 182 },
+  { label: "FastAPI", tone: "dark", width: 110, x: 138, y: 182 },
+  { label: "Rust", tone: "dark", width: 82, x: 264, y: 182 },
+  { label: "ROS 2", tone: "pink", width: 94, x: 362, y: 182 },
 ];
 
 export const NODE_CONNECTIONS = [
@@ -38,6 +43,12 @@ export const NODE_CONNECTIONS = [
   ["PostgreSQL", "Docker"],
   ["Pinecone", "Docker"],
   ["Docker", "Render"],
+  ["LangChain", "LangGraph"],
+  ["RAG", "MCP"],
+  ["LangGraph", "FastAPI"],
+  ["FastAPI", "Docker"],
+  ["Rust", "Render"],
+  ["MCP", "ROS 2"],
 ];
 
 export const FEATURE_CARD_THEMES = [
@@ -97,9 +108,9 @@ export const FEATURE_CARD_THEMES = [
 ];
 
 export const FEATURE_CARD_SUMMARIES = {
-  "AI Systems": "Vector DBs, LLM\norchestration, Context\nEngineering.",
+  "AI Systems": "AI agents, MCP,\nRAG and vector\nsearch.",
   "Full Stack": "Reactive UI, Secure\nREST/GraphQL APIs,\nMicroservices.",
-  Embedded: "Hardware logic integration,\nIoT sensors, Computer\nVision.",
+  Embedded: "Robotics with ROS 2,\nRaspberry Pi, Computer\nVision.",
   Deployment: "CI/CD pipelines, Dockerized\nscaling, Cloud infra.",
 };
 

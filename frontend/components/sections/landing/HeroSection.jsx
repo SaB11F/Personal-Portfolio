@@ -142,7 +142,7 @@ function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, proje
               </Text>
               <Text style={[styles.subtitle, styles.subtitleCompact]}>
                 {hero.title} |{" "}
-                <Text style={styles.subtitleAccent}>MERN &amp; AI Systems</Text>
+                <Text style={styles.subtitleAccent}>Agentic AI &amp; Robotics</Text>
               </Text>
               <Text style={styles.summary}>{hero.summary}</Text>
 
@@ -231,7 +231,7 @@ function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, proje
                         />
                       ) : (
                         <View style={styles.phoneCarouselImageFallback}>
-                          <ProjectIcon color={palette.purple} slug={project.slug} />
+                          <ProjectIcon color={palette.pink} slug={project.slug} />
                         </View>
                       )}
                       <View style={styles.phoneCarouselOverlay}>
@@ -548,7 +548,7 @@ function HeroSection({ hero, isPhone, isWide, onJourneyPress, onTalkPress, proje
               </Text>
               <Text style={[styles.subtitle, !isWide && styles.subtitleCompact]}>
                 {hero.title} |{" "}
-                <Text style={styles.subtitleAccent}>MERN &amp; AI Systems</Text>
+                <Text style={styles.subtitleAccent}>Agentic AI &amp; Robotics</Text>
               </Text>
               <Text style={styles.summary}>{hero.summary}</Text>
 

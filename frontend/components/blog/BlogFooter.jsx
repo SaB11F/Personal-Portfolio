@@ -5,6 +5,7 @@ import { styles } from "./BlogFooter.style";
 
 const LINKS = [
   { label: "GitHub", href: "https://github.com/SaB11F" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/rene-kolednik/" },
 ];
 
 function BlogFooter({ isPhone }) {

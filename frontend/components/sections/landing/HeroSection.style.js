@@ -956,6 +956,8 @@ export const styles = StyleSheet.create({
     height: "100%",
   },
   phoneCarouselImageFallback: {
+    // Keeps the icon above the text overlay.
+    paddingBottom: 100,
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
