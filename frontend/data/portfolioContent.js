@@ -2,11 +2,11 @@ const portfolioContent = {
   hero: {
     name: "Rene Kolednik",
     title: "Full-Stack Software Engineer",
-    subtitle: "MERN & AI systems builder focused on real products, not demos.",
+    subtitle: "Taking AI agents from prototype to production for real business problems.",
     location: "Videm pri Ptuju, Slovenia",
     availability: "Open to software engineering opportunities",
     summary:
-      "Full-stack software engineer with hands-on experience building production AI systems, scalable backend applications, and applied engineering products. Strong in MERN development, RAG architectures, pgVector, Pinecone, and enterprise AI integrations.",
+      "I build AI agents and the software around them. At Databox I work on Genie, an AI analyst for company data. At HiProject I build the brain of a humanoid robot. I also co-founded CertMore, an AI study app for AWS certifications and the Matura exam.",
     ctas: [
       { label: "Email me", href: "mailto:rene.kolednik@gmail.com" },
       // E.164 drops the national leading zero: 070 244 070 -> +386 70 244 070
@@ -22,9 +22,9 @@ const portfolioContent = {
   spotlight: [
     {
       eyebrow: "Current edge",
-      title: "MERN foundations + AI systems thinking",
+      title: "AI agents in production",
       text:
-        "I bridge modern full-stack product work with retrieval systems, embeddings, and practical automation.",
+        "I work on Databox's AI analyst, a humanoid robot's reasoning core, and CertMore, the study app I co-founded.",
     },
     {
       eyebrow: "What I build best",
@@ -37,29 +37,53 @@ const portfolioContent = {
     {
       group: "Full Stack",
       summary:
-        "React frontends, Node.js APIs, Express services, and database-backed product workflows.",
-      items: ["React", "Node.js", "Express", "MongoDB", "PostgreSQL"],
+        "React and React Native apps, Node.js, FastAPI and Rust APIs, and database-backed product workflows.",
+      items: ["React", "React Native", "Node.js", "Express", "FastAPI", "Rust", "MongoDB", "PostgreSQL"],
     },
     {
       group: "AI Systems",
       summary:
-        "RAG pipelines, OpenAI integrations, embeddings, vector search, and assistant orchestration.",
-      items: ["OpenAI API", "LangChain", "RAG", "pgVector", "Pinecone"],
+        "AI agents, MCP integrations, RAG pipelines, embeddings, and vector search.",
+      items: ["AI agents", "LangGraph", "MCP", "OpenAI API", "LangChain", "RAG", "pgVector", "Pinecone"],
     },
     {
       group: "Embedded",
       summary:
-        "Hardware control, Raspberry Pi integration, computer vision, and real-time applied systems.",
-      items: ["Raspberry Pi", "OpenCV", "Computer vision", "Sensors", "Control logic"],
+        "Robotics with ROS 2, Raspberry Pi integration, computer vision, and hardware control.",
+      items: ["ROS 2", "Reinforcement learning", "Raspberry Pi", "OpenCV", "Computer vision", "Sensors", "Control logic"],
     },
     {
       group: "Deployment",
       summary:
-        "Dockerized deployment, Render hosting, system integration, and production-ready delivery.",
-      items: ["Docker", "Render", "System integration", "Hardware control"],
+        "CI/CD, Cloudflare Workers, Docker, Render hosting, and release-based deploys.",
+      items: ["CI/CD", "Cloudflare Workers", "Docker", "Render", "System integration", "Hardware control"],
     },
   ],
   experience: [
+    {
+      company: "Databox",
+      role: "AI Engineer",
+      period: "Apr 2026 - Present",
+      meta: "Contract",
+      impact:
+        "Developing Genie, Databox's AI analyst, which answers questions about a company's live data in plain language and builds metrics, dashboards, and reports from a single prompt. Built the tools that let users connect data sources by asking the agent and let Genie ask for missing information instead of guessing, and helped build its MCP client for external tools and data.",
+    },
+    {
+      company: "HiProject - Industrial Innovations",
+      role: "AI & Robotics Engineer",
+      period: "May 2026 - Present",
+      meta: "Contract",
+      impact:
+        "Designing and building the reasoning core of a humanoid robot: a LangGraph agent that turns a plain-language task into speech, vision, and motion. Built its interruptible voice conversation and face recognition, and train its movement with reinforcement learning. ROS 2 adapters connect the AI brain to the hardware.",
+    },
+    {
+      company: "CertMore",
+      role: "Co-founder & CTO",
+      period: "Feb 2026 - Present",
+      meta: "Startup",
+      impact:
+        "Leading technology for an AI study app for AWS certifications and the Matura exam, and owning the backend, infrastructure, and releases. Architecting the Matura app's API in Rust on Cloudflare Workers, and built the RAG backend behind the AWS quizzes with FastAPI, MongoDB Atlas Vector Search, and OpenAI.",
+    },
     {
       company: "Šopkomat (Startup)",
       role: "Software Developer",
@@ -74,15 +98,15 @@ const portfolioContent = {
       period: "Aug 2024 - Oct 2024",
       meta: "Internship · Järvenpää, Uusimaa, Finland · On-site",
       impact:
-        "Provided IT support within an educational institution serving 10,000+ users, assisting in network infrastructure maintenance, system configuration, device deployment, and day-to-day technical troubleshooting.",
+        "Supported IT operations at a vocational education provider, helping manage 10,000+ devices across its campuses. Maintained network infrastructure, configured systems, and set up devices for staff and students.",
     },
     {
       company: "3Quite",
       role: "Junior Developer",
       period: "Jul 2023 - Apr 2024",
-      meta: "Part-time · Hybrid",
+      meta: "Part-time · Ptuj, Slovenia · Hybrid",
       impact:
-        "Developed enterprise-grade RAG systems for internal knowledge automation, designing embedding pipelines with OpenAI API and LangChain, implementing semantic search with PostgreSQL and pgVector, and building production-ready REST APIs.",
+        "Developed a RAG system for a municipality that lets staff search its documents in plain language. Designed embedding pipelines with the OpenAI API and LangChain, implemented semantic search on PostgreSQL with pgvector, and built REST APIs that brought the search into the municipality's existing tools.",
     },
     {
       company: "Multimedija Ptuj",
@@ -97,13 +121,13 @@ const portfolioContent = {
     {
       slug: "rag-assistant",
       title: "ERŠko",
-      year: "2024",
+      year: "2026",
       tag: "1000+ users",
       summary:
-        "A production AI school assistant used by 1000+ students and staff for fast school information, support, and everyday questions. Built as a real proof of concept that turned AI into something practical and accessible inside the school environment.",
-      stack: ["OpenAI API", "LangChain", "pgVector", "Node.js", "MERN"],
+        "A mobile app for students of the Ptuj school of electrical and computer engineering, built with a classmate in React Native and Expo. It reached 1000+ users.",
+      stack: ["React Native", "Expo", "RAG"],
       outcome:
-        "Production deployment for real users with enterprise-focused retrieval and knowledge automation.",
+        "Reached 1000+ users.",
       accent: "purple",
     },
     {
@@ -112,7 +136,7 @@ const portfolioContent = {
       year: "Patent",
       tag: "Patented system",
       summary:
-        "A patented modular fogponic greenhouse designed for efficient automated plant cultivation. It combined hardware architecture, environmental control, and practical system design into a real proof of concept.",
+        "A patented modular system that grows plants in nutrient mist instead of soil, without fans or complex mechanics. It won a silver award for innovation at the 2026 GZS Podravje Innovation Awards.",
       stack: ["Embedded control", "Systems design", "Automation"],
       outcome:
         "Patent secured under number 26655 for the modular system and control concept.",
@@ -154,8 +178,46 @@ const portfolioContent = {
         "1st place in ESA CanSat Slovenia with a flight-ready concept and end-to-end mission execution.",
       accent: "navy",
     },
+    {
+      slug: "certmore",
+      title: "CertMore",
+      year: "2026",
+      tag: "Co-founder & CTO",
+      summary:
+        "An AI study app that helps people prepare for AWS certifications and students prepare for their Matura exam.",
+      stack: ["Rust", "Cloudflare Workers", "FastAPI", "MongoDB Atlas", "OpenAI API"],
+      outcome:
+        "RAG-backed AWS certification quizzes and a Matura app API in Rust on Cloudflare Workers.",
+      accent: "purple",
+    },
+    {
+      slug: "lecture-notes-skill",
+      title: "Lecture Notes Skill",
+      year: "2026",
+      tag: "Open source",
+      summary:
+        "An open-source Claude skill that turns one lecture's slides into a print-ready study workbook with explained notes, definitions, diagrams, and worked solutions.",
+      stack: ["AI agents", "Prompt engineering"],
+      outcome:
+        "176 slides of Matematika 1 became a 33-page workbook with 22 solved exercises.",
+      githubUrl: "https://github.com/SaB11F/lecture-notes-skill",
+      accent: "pink",
+    },
+    {
+      slug: "radar",
+      title: "Computer Vision Radar",
+      year: "CV + hardware",
+      tag: "Raspberry Pi",
+      summary:
+        "A Raspberry Pi radar that sweeps the room with a servo, detects objects with computer vision, and shows them live in a mobile app.",
+      stack: ["Raspberry Pi", "Computer vision"],
+      outcome: "Live object detection from hardware to a mobile app.",
+      accent: "navy",
+    },
   ],
   achievements: [
+    "Silver Award - GZS Podravje Innovation Awards 2026",
+    "Silver Award for Innovation and Research - Elektro Maribor 2026",
     "Patent number 26655",
     "1st Place - ESA CanSat Slovenia",
     "1st Place - RoboCup Junior Soccer",
@@ -178,23 +240,23 @@ const portfolioContent = {
     },
     {
       phase: "Phase II",
-      school: "Srednja elektro in računalniška šola Ptuj",
+      school: "Elektro in računalniška šola Ptuj",
       program: "Technical foundation in engineering and software.",
       period: "2022 - 2026",
       note:
-        "Technical high school gave that curiosity structure through programming, electronics, engineering logic, and the discipline of building real projects.",
+        "Computer engineering technician program, Sep 2022 - Jun 2026. Finished with honours at the top of the class and received the Elektro Maribor silver award for innovation and research.",
       tag: "Technical Foundation",
       icon: "source-branch",
       accent: "navy",
     },
     {
       phase: "Phase III",
-      school: "Fakulteta za informacijske študije Novo mesto",
-      program: "Next chapter in computer science and systems growth.",
-      period: "2026 -",
+      school: "University of Novo mesto, Faculty of Information Studies",
+      program: "Bachelor's Degree, Computer Science and Web Technologies",
+      period: "2026 - 2029",
       note:
-        "The next chapter is focused on scale, depth, and long-term growth in computer science, building on practical experience in software systems and AI.",
-      tag: "Next Chapter",
+        "Studying for a bachelor's degree in Computer Science and Web Technologies, Oct 2026 - Sep 2029, alongside work on AI agents and robotics.",
+      tag: "Current Studies",
       icon: "school-outline",
       accent: "pink",
     },

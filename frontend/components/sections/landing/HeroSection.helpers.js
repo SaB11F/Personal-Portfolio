@@ -56,6 +56,12 @@ export function getProjectIconName(slug) {
       return "leaf";
     case "sopkomat":
       return "view-grid-plus-outline";
+    case "certmore":
+      return "school-outline";
+    case "lecture-notes-skill":
+      return "source-branch";
+    case "radar":
+      return "memory";
     case "speed-bump":
       return "traffic-light-outline";
     default:

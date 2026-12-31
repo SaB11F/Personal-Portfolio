@@ -198,7 +198,7 @@ export const styles = StyleSheet.create({
   networkStage: {
     position: "relative",
     width: 508,
-    height: 172,
+    height: 232,
   },
   connectionLine: {
     position: "absolute",
