@@ -2,8 +2,8 @@ export const PHOTO_RING_ITEMS = [
   {
     id: "cansat",
     category: "Competition",
-    title: "ESA CanSat Competition 2024",
-    year: "2024",
+    title: "ESA CanSat Competition 2025",
+    year: "2025",
     caption:
       "First-place CanSat milestone combining embedded systems, telemetry, testing, and mission execution.",
     image: require("../../../assets/gallery/ring/cansat-card.jpg"),

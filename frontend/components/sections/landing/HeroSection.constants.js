@@ -1,14 +1,17 @@
 export const HERO_CHIPS = [
   { label: "React", tone: "dark" },
   { label: "Node.js", tone: "dark" },
-  { label: "AI Systems", tone: "purple" },
+  { label: "AI Agents", tone: "purple" },
   { label: "RAG", tone: "purple" },
-  { label: "MERN Stack", tone: "pink" },
+  { label: "Robotics", tone: "pink" },
 ];
 
 export const ORBITAL_CARD_THEMES = [
   "dark",
   "light",
+  "dark",
+  "light",
+  "soft",
   "dark",
   "light",
   "soft",
