@@ -1,13 +1,16 @@
-import { Link } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
+import { externalLinkProps } from "../../lib/linking";
 import { AppIcon } from "../common";
 import { META_ICON_COLOR, styles } from "./FragmentCard.style";
 
 function FragmentCard({ isPhone, post }) {
-  const card = (
-    <View style={[styles.card, isPhone && styles.cardPhone]}>
-      <View style={[styles.thumb, isPhone && styles.thumbPhone]} />
+  return (
+    <Pressable
+      {...externalLinkProps(post.href, { newTab: !post.internal })}
+      style={[styles.card, isPhone && styles.cardPhone]}
+    >
+      {isPhone ? null : <View style={styles.thumb} />}
 
       <View style={styles.body}>
         <View style={styles.titleRow}>
@@ -29,22 +32,18 @@ function FragmentCard({ isPhone, post }) {
             <Text style={styles.metaText}>{post.date}</Text>
           </View>
           <View style={styles.metaItem}>
-            <AppIcon color={META_ICON_COLOR} name="clock-outline" size={13} />
-            <Text style={styles.metaText}>{post.readTime}</Text>
+            <AppIcon
+              color={META_ICON_COLOR}
+              name={post.internal ? "arrow-right" : "arrow-top-right"}
+              size={13}
+            />
+            <Text style={styles.metaText}>
+              {post.internal ? "Read post" : "Read on LinkedIn"}
+            </Text>
           </View>
         </View>
       </View>
-    </View>
-  );
-
-  if (!post.href) {
-    return card;
-  }
-
-  return (
-    <Link asChild href={post.href}>
-      <Pressable accessibilityRole="link">{card}</Pressable>
-    </Link>
+    </Pressable>
   );
 }
 

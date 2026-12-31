@@ -1,42 +1,62 @@
+// Rene's own LinkedIn posts, newest first. LinkedIn restricts API access to
+// personal posts, so add new posts here: titles are written for this page,
+// excerpts are quoted from the post.
 const blogContent = {
   featured: {
-    eyebrow: "Featured Manuscript",
-    date: "October 24, 2024",
-    readTime: "12 min read",
-    titleLead: "Beyond the Grid:",
-    titleAccent: "Orchestrating Fluid Dynamics",
-    titleTrail: " in UI",
+    eyebrow: "Latest from LinkedIn",
+    date: "November 22, 2026",
+    topic: "Networking",
+    titleLead: "Say your idea",
+    titleAccent: "out loud",
     dek:
-      "A deep dive into the transition from static grids to orbital, physics-based UI interaction models for future spatial computing.",
-    status: "Coming soon",
+      "I came in as someone who mostly works in software and AI agents. I left with a lot of new connections and one lesson I keep thinking about.",
+    href: "https://www.linkedin.com/feed/update/urn:li:activity:7530232045982072835/",
   },
   fragments: [
     {
-      slug: "hardware-logic-in-digital-systems",
-      title: "Hardware Logic in Digital Systems",
+      slug: "bringing-ai-into-your-company",
+      title: "Something big is in its final round of testing",
       excerpt:
-        "Bridging the gap between the tactile response of physical switches and the haptic feedback of modern digital interfaces.",
-      topic: "Engineering",
-      date: "Oct 12, 2024",
-      readTime: "5 min read",
+        "If you still don’t know how to bring AI into your company, or you’re avoiding it because you don’t want your data leaving the building, we should talk.",
+      topic: "AI",
+      date: "Nov 9, 2026",
+      href: "https://www.linkedin.com/feed/update/urn:li:activity:7525550322795114496/",
     },
     {
-      slug: "orbital-hierarchy-z-index-depth",
-      title: "Orbital Hierarchy & Z-Index Depth",
+      slug: "databox-lan-party",
+      title: "A weekend LAN party at Databox",
       excerpt:
-        "Why traditional vertical stacking is failing the next generation of 3D spatial canvas interfaces.",
-      topic: "UX Theory",
-      date: "Sep 28, 2024",
-      readTime: "8 min read",
+        "It’s rare to see a company relaxed enough to just hang out and have a good time with its people.",
+      topic: "Culture",
+      date: "Oct 21, 2026",
+      href: "https://www.linkedin.com/feed/update/urn:li:activity:7518596855921016832/",
     },
     {
-      slug: "micro-interactions-as-feedback",
-      title: "Micro-Interactions as Feedback",
+      slug: "agntcon-mcpcon-amsterdam",
+      title: "Heading to AGNTCon + MCPCon Europe 2026",
       excerpt:
-        "The psychology of 100ms: how small motion cues build trust in complex web systems.",
-      topic: "Animation",
-      date: "Sep 15, 2024",
-      readTime: "4 min read",
+        "Two days of agentic AI and everything MCP, with the people actually building it.",
+      topic: "Agentic AI",
+      date: "Aug 2, 2026",
+      href: "https://www.linkedin.com/feed/update/urn:li:activity:7489794330661076992/",
+    },
+    {
+      slug: "graduation",
+      title: "Four years that absolutely paid off",
+      excerpt:
+        "Four years ago I walked into ŠC Ptuj as a Computer Science Major not knowing if the choice would pay off. Today I have my answer.",
+      topic: "Education",
+      date: "Jul 12, 2026",
+      href: "https://www.linkedin.com/feed/update/urn:li:activity:7482064475072839680/",
+    },
+    {
+      slug: "fogponic-silver-recognition",
+      title: "Silver Recognition for my greenhouse",
+      excerpt:
+        "It’s a modular system that grows plants without soil. Instead of roots sitting in dirt, they hang in the air and are fed by a fine nutrient mist.",
+      topic: "Innovation",
+      date: "Jun 3, 2026",
+      href: "https://www.linkedin.com/feed/update/urn:li:activity:7468056245825048576/",
     },
   ],
 };

@@ -36,10 +36,6 @@ export const styles = StyleSheet.create({
     overflow: "hidden",
     ...(Platform.OS === "web" ? webEffects.dottedDark : {}),
   },
-  thumbPhone: {
-    width: "100%",
-    height: 150,
-  },
   body: {
     flex: 1,
     gap: 8,

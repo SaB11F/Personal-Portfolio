@@ -11,18 +11,15 @@ test.describe("Blog page", () => {
 
   test("renders the featured hero", async ({ page }) => {
     await expect(page).toHaveTitle(/Rene Kolednik/);
-    await expect(page.getByText("Beyond the Grid:")).toBeVisible();
-    await expect(page.getByText("FEATURED MANUSCRIPT")).toBeVisible();
+    await expect(page.getByText("Say your idea")).toBeVisible();
+    await expect(page.getByText("LATEST FROM LINKEDIN")).toBeVisible();
   });
 
-  test("lists blog fragments", async ({ page }) => {
-    await expect(page.getByText("Latest Fragments")).toBeVisible();
+  test("lists LinkedIn posts that link to LinkedIn", async ({ page }) => {
+    await expect(page.getByText("More LinkedIn posts")).toBeVisible();
     await expect(
-      page.getByText("Hardware Logic in Digital Systems")
-    ).toBeVisible();
-    await expect(
-      page.getByText("Orbital Hierarchy & Z-Index Depth")
-    ).toBeVisible();
+      page.getByRole("link", { name: /Silver Recognition for my greenhouse/ })
+    ).toHaveAttribute("href", /linkedin\.com\/feed\/update\/urn:li:activity:\d+/);
   });
 
   test("reuses the site navigation and footer", async ({ page }) => {
