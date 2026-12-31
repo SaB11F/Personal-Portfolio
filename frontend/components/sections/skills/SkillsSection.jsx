@@ -3,7 +3,6 @@ import {
   Platform,
   Pressable,
   Text,
-  useWindowDimensions,
   View,
 } from "react-native";
 
@@ -23,6 +22,7 @@ import {
   getConnectionStyle,
 } from "./SkillsSection.helpers";
 import { styles } from "./SkillsSection.style";
+import { useViewportWidth } from "../../../lib/useViewportWidth";
 
 // Static web-only transition style — identical for every card, defined once at module level
 const WEB_CARD_TRANSITION = Platform.OS === "web"
@@ -34,7 +34,7 @@ const WEB_CARD_TRANSITION = Platform.OS === "web"
   : null;
 
 function SkillsSection({ isWide, skills }) {
-  const { width } = useWindowDimensions();
+  const width = useViewportWidth();
   const [hoveredCard, setHoveredCard] = useState(null);
   const [hoveredNode, setHoveredNode] = useState(null);
   const isPhone = width < 640;

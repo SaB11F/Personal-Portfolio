@@ -142,7 +142,10 @@ export const styles = StyleSheet.create({
     backgroundColor: palette.mist,
   },
   lightboxMediaPaneCompact: {
-    minHeight: 260,
+    // Stacked panes size to their content; flex would squash the text pane.
+    flex: "none",
+    minHeight: 0,
+    height: 260,
   },
   lightboxImage: {
     width: "100%",
@@ -156,6 +159,7 @@ export const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
   },
   lightboxInfoPaneCompact: {
+    flex: "none",
     paddingHorizontal: 24,
     paddingVertical: 24,
   },

@@ -1,11 +1,12 @@
 import { memo, useEffect, useRef, useState } from "react";
-import { Platform, Pressable, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { Platform, Pressable, Text, TextInput, View } from "react-native";
 
 import { AppIcon } from "../../common";
 import { submitContact, warmUpApi } from "../../../lib/api";
 import { externalLinkProps } from "../../../lib/linking";
 import { webEffects } from "../../../lib/theme";
 import { styles } from "./ContactSection.style";
+import { useViewportWidth } from "../../../lib/useViewportWidth";
 
 const initialForm = {
   name: "",
@@ -27,7 +28,7 @@ const FIELD_LIMITS = {
 const WAKE_HINT_DELAY_MS = 8000;
 
 function ContactSection({ contact, isPhone: isPhoneProp, isWide }) {
-  const { width } = useWindowDimensions();
+  const width = useViewportWidth();
   const isPhone = isPhoneProp ?? width < 640;
   const isTablet = width >= 768 && !isWide;
   const [form, setForm] = useState(initialForm);
@@ -140,6 +141,7 @@ function ContactSection({ contact, isPhone: isPhoneProp, isWide }) {
         <View style={[styles.formCard, isTablet && styles.formCardTablet]}>
           <View style={[styles.row, !isWide && styles.rowCompact]}>
             <Field
+              autoComplete="name"
               id="contact-name"
               label="Name"
               maxLength={FIELD_LIMITS.name}
@@ -151,6 +153,7 @@ function ContactSection({ contact, isPhone: isPhoneProp, isWide }) {
               value={form.name}
             />
             <Field
+              autoComplete="off"
               id="contact-subject"
               label="Subject"
               maxLength={FIELD_LIMITS.subject}
@@ -164,6 +167,8 @@ function ContactSection({ contact, isPhone: isPhoneProp, isWide }) {
           </View>
 
           <Field
+            autoCapitalize="none"
+            autoComplete="email"
             id="contact-email"
             keyboardType="email-address"
             label="Email"
@@ -250,7 +255,6 @@ function ContactLink({ href, icon, label, value }) {
   if (href) {
     return (
       <Pressable
-        accessibilityLabel={`${label}: ${value}`}
         {...externalLinkProps(href, { newTab: false })}
       >
         {content}
@@ -262,6 +266,8 @@ function ContactLink({ href, icon, label, value }) {
 }
 
 function Field({
+  autoCapitalize,
+  autoComplete,
   id,
   keyboardType,
   label,
@@ -283,6 +289,8 @@ function Field({
       <Text style={styles.fieldLabel}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
+        autoCapitalize={autoCapitalize}
+        autoComplete={autoComplete}
         editable={!readOnly}
         keyboardType={keyboardType}
         maxLength={maxLength}

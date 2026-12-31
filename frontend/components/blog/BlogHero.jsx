@@ -1,13 +1,9 @@
-import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
-import { AppIcon } from "../common";
 import WireframeGlobe from "./WireframeGlobe";
 import { styles } from "./BlogHero.style";
 
-function BlogHero({ featured, isPhone, isWide, onReadPress }) {
-  const [hovered, setHovered] = useState(false);
-
+function BlogHero({ featured, isPhone, isWide }) {
   return (
     <View style={[styles.wrapper, isPhone && styles.wrapperPhone]}>
       <View
@@ -46,15 +42,9 @@ function BlogHero({ featured, isPhone, isWide, onReadPress }) {
 
         <Text style={[styles.dek, isPhone && styles.dekPhone]}>{featured.dek}</Text>
 
-        <Pressable
-          onHoverIn={() => setHovered(true)}
-          onHoverOut={() => setHovered(false)}
-          onPress={onReadPress}
-          style={[styles.ctaButton, hovered && styles.ctaButtonHovered]}
-        >
-          <Text style={styles.ctaText}>{featured.cta}</Text>
-          <AppIcon color="#FFFFFF" name="arrow-top-right" size={16} />
-        </Pressable>
+        <View style={styles.statusPill}>
+          <Text style={styles.statusText}>{featured.status}</Text>
+        </View>
       </View>
     </View>
   );

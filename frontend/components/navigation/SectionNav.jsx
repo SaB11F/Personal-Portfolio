@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 
 import { AppIcon } from "../common";
@@ -15,17 +15,35 @@ const links = [
 function SectionNav({ isWide, onNavigate }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const pendingKey = useRef(null);
+
   const handleNavPress = (key) => {
+    pendingKey.current = key;
     setMenuOpen(false);
-    onNavigate(key);
+  };
+
+  // Closing the menu hands focus back to the menu button, which cancels a
+  // smooth scroll already in progress. Navigate only once that has happened.
+  const handleMenuDismiss = () => {
+    const key = pendingKey.current;
+    pendingKey.current = null;
+
+    if (key) {
+      setTimeout(() => onNavigate(key), 0);
+    }
   };
 
   return (
-    <View style={[styles.wrapper, !isWide && styles.wrapperCompact]}>
+    <View
+      aria-label="Main"
+      role="navigation"
+      style={[styles.wrapper, !isWide && styles.wrapperCompact]}
+    >
       <View style={styles.brandRow}>
         {!isWide ? (
           <Pressable
             accessibilityLabel="Open navigation menu"
+            aria-expanded={menuOpen}
             accessibilityRole="button"
             onPress={() => setMenuOpen(true)}
             style={styles.hamburgerBtn}
@@ -79,6 +97,7 @@ function SectionNav({ isWide, onNavigate }) {
 
       <Modal
         animationType="fade"
+        onDismiss={handleMenuDismiss}
         onRequestClose={() => setMenuOpen(false)}
         transparent
         visible={menuOpen}
